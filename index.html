@@ -1,0 +1,4476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0077B6">
+<title>Marina Manager</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+
+<style>
+  :root{
+    --navy-deep:#013A63;
+    --ocean:#0077B6;
+    --ocean-bright:#00B4D8;
+    --sky:#CDEFF6;
+    --sand:#FFF9F0;
+    --card:#FFFFFF;
+    --coral:#E5383B;
+    --coral-light:#FF6B6B;
+    --seafoam:#1FA98D;
+    --seafoam-dark:#127A64;
+    --ink:#03254C;
+    --muted:#5C7A94;
+    --line:#E7EEF3;
+    --shadow: 0 8px 24px rgba(1,58,99,0.12);
+    --shadow-btn: 0 6px 16px rgba(1,58,99,0.22);
+    --radius: 16px;
+    --font-display: Georgia, 'Iowan Old Style', 'Palatino Linotype', serif;
+    --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent; touch-action:manipulation;}
+  html,body{margin:0;padding:0;height:100%; touch-action:manipulation;}
+  body{
+    font-family:var(--font-body);
+    background:var(--sand);
+    min-height:100vh;
+    color:var(--ink);
+    display:flex;
+    justify-content:center;
+  }
+  #app{
+    width:100%;
+    max-width:480px;
+    min-height:100vh;
+    background:var(--sand);
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    box-shadow:0 0 60px rgba(0,0,0,0.35);
+  }
+
+  header.appbar{
+    background:var(--sand);
+    color:var(--navy-deep);
+    padding:18px 20px 16px;
+    position:relative;
+    border-bottom:2px solid var(--line);
+  }
+  header.appbar .top-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    min-height:36px;
+  }
+  header.appbar .brand{
+    font-family:var(--font-display);
+    font-size:20px;
+    font-weight:700;
+    letter-spacing:0.2px;
+    display:flex;
+    align-items:center;
+    gap:7px;
+    margin:0 auto;
+    color:var(--navy-deep);
+  }
+  header.appbar .brand .anchor{color:var(--coral);font-size:19px;}
+  header.appbar .sub{
+    font-size:10.5px;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    color:var(--ocean);
+    margin:5px 0 0;
+    font-weight:700;
+    text-align:center;
+  }
+  .backbtn{
+    width:34px;height:34px;
+    border-radius:50%;
+    background:var(--card);
+    border:1.5px solid var(--line);
+    color:var(--navy-deep);
+    display:flex;align-items:center;justify-content:center;
+    font-size:18px;
+    cursor:pointer;
+    flex-shrink:0;
+    box-shadow:0 2px 6px rgba(1,58,99,0.08);
+  }
+  .backbtn:active{background:var(--sky);}
+  .spacer34{width:34px;flex-shrink:0;}
+  .lang-pill{
+    flex-shrink:0;
+    border:1.5px solid var(--line);
+    background:var(--card);
+    color:var(--navy-deep);
+    font-weight:800;
+    font-size:12px;
+    letter-spacing:0.5px;
+    border-radius:20px;
+    padding:8px 12px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    gap:5px;
+    box-shadow:0 2px 6px rgba(1,58,99,0.08);
+  }
+  .lang-pill:active{background:var(--sky);}
+
+  main{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    padding:22px 18px 104px;
+  }
+
+  /* HOME */
+  .home-title{
+    text-align:center;
+    margin:6px 0 4px;
+  }
+  .home-title h1{
+    font-family:var(--font-display);
+    font-size:27px;
+    color:var(--navy-deep);
+    margin:0;
+  }
+  .home-title p{
+    margin:5px 0 0;
+    font-size:12px;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    color:var(--ocean);
+    font-weight:700;
+  }
+  .wave-divider{
+    height:14px;
+    margin:18px 0 22px;
+    display:flex;
+    justify-content:center;
+  }
+  .wave-divider svg{width:220px;height:14px;}
+  .icon-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px;
+  }
+  .icon-tile{
+    background:var(--card);
+    border-radius:var(--radius);
+    padding:24px 10px 18px;
+    text-align:center;
+    box-shadow:var(--shadow);
+    border:1px solid var(--line);
+    cursor:pointer;
+    transition:transform .12s ease;
+    user-select:none;
+  }
+  .icon-tile:active{transform:scale(0.96);}
+  .icon-tile .emoji{
+    font-size:36px;
+    display:block;
+    margin-bottom:10px;
+  }
+  .icon-tile .label{
+    font-weight:700;
+    font-size:13px;
+    color:var(--navy-deep);
+    letter-spacing:0.2px;
+  }
+  .icon-tile.clock{
+    background:linear-gradient(155deg, var(--ocean-bright) 0%, var(--ocean) 100%);
+    border:none;
+  }
+  .icon-tile.clock .label{color:var(--card);}
+
+  /* KEYPAD */
+  .code-wrap{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    margin-top:8px;
+  }
+  .code-wrap h2{
+    font-family:var(--font-display);
+    color:var(--navy-deep);
+    font-size:20px;
+    margin:0 0 4px;
+    text-align:center;
+  }
+  .code-wrap .hint{
+    font-size:12.5px;
+    color:var(--muted);
+    margin-bottom:22px;
+    text-align:center;
+  }
+  .code-dots{
+    display:flex;
+    gap:14px;
+    margin-bottom:24px;
+  }
+  .code-dots span{
+    width:16px;height:16px;
+    border-radius:50%;
+    border:2px solid var(--ocean);
+    background:transparent;
+  }
+  .code-dots span.filled{
+    background:var(--ocean);
+  }
+  .code-error{
+    color:var(--coral);
+    font-size:13px;
+    font-weight:700;
+    height:16px;
+    margin-bottom:10px;
+    text-align:center;
+  }
+  .keypad{
+    display:grid;
+    grid-template-columns:repeat(3, 70px);
+    gap:13px;
+    justify-content:center;
+  }
+  .keypad button{
+    width:70px;height:70px;
+    border-radius:50%;
+    border:none;
+    background:var(--card);
+    box-shadow:var(--shadow);
+    font-size:22px;
+    font-weight:700;
+    color:var(--navy-deep);
+    cursor:pointer;
+  }
+  .keypad button:active{background:var(--sky);}
+  .keypad button.wide{
+    font-size:13px;
+    color:var(--ocean);
+    background:transparent;
+    box-shadow:none;
+  }
+
+  /* FORM / CREATE EMPLOYEE */
+  .form-card{
+    background:var(--card);
+    border-radius:var(--radius);
+    padding:20px;
+    box-shadow:var(--shadow);
+    border:1px solid var(--line);
+  }
+  .form-card h2{
+    font-family:var(--font-display);
+    margin:0 0 16px;
+    color:var(--navy-deep);
+    font-size:19px;
+  }
+  .field{margin-bottom:16px;}
+  .field:last-child{margin-bottom:0;}
+  .field label{
+    display:block;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:1.5px;
+    font-weight:700;
+    color:var(--ocean);
+    margin-bottom:6px;
+  }
+  .field input[type=text], .field input[type=tel], .field input[type=email], .field input[type=url],
+  .field input[type=date], .field input[type=time], .field input[type=number],
+  .field select{
+    width:100%;
+    padding:13px 14px;
+    border-radius:11px;
+    border:1.5px solid var(--line);
+    background:var(--sand);
+    font-size:16px;
+    color:var(--ink);
+    font-family:var(--font-body);
+  }
+  .field textarea{
+    width:100%;
+    min-height:90px;
+    padding:13px 14px;
+    border-radius:11px;
+    border:1.5px solid var(--line);
+    background:var(--sand);
+    font-size:16px;
+    color:var(--ink);
+    font-family:var(--font-body);
+    resize:vertical;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus{outline:2px solid var(--ocean-bright);border-color:var(--ocean-bright);}
+  .field-row{display:flex; gap:10px;}
+  .field-row .field{flex:1;}
+  .color-row{display:flex;gap:11px;flex-wrap:wrap;align-items:center;}
+  .swatch{
+    width:34px;height:34px;border-radius:50%;
+    border:3px solid transparent;
+    cursor:pointer;
+  }
+  .swatch.selected{border-color:var(--navy-deep);}
+  .btn{
+    width:100%;
+    padding:15px;
+    border-radius:12px;
+    border:none;
+    font-weight:800;
+    font-size:15px;
+    letter-spacing:0.3px;
+    cursor:pointer;
+    box-shadow:var(--shadow-btn);
+  }
+  .btn-primary{background:linear-gradient(135deg, var(--ocean-bright), var(--ocean));color:var(--card);}
+  .btn-primary:active{filter:brightness(0.94);}
+  .btn-danger{background:linear-gradient(135deg, var(--coral-light), var(--coral));color:var(--card);}
+  .form-error{color:var(--coral);font-size:13px;font-weight:600;margin:-6px 0 12px;min-height:16px;}
+
+  .emp-list{margin-top:24px;}
+  .emp-list h3{
+    font-size:11px;text-transform:uppercase;letter-spacing:1.5px;
+    color:var(--ocean);margin-bottom:10px;font-weight:700;
+  }
+  .emp-row{
+    display:flex;align-items:center;gap:8px;
+    background:var(--card);
+    padding:12px 12px;
+    border-radius:12px;
+    margin-bottom:8px;
+    box-shadow:0 3px 10px rgba(1,58,99,0.08);
+    border:1px solid var(--line);
+    flex-wrap:wrap;
+  }
+  .emp-row .dot{width:14px;height:14px;border-radius:50%;flex-shrink:0;}
+  .emp-row .nm{flex:1;min-width:70px;font-weight:700;font-size:14px;color:var(--ink);}
+  .emp-row .cd{font-size:11.5px;color:var(--muted);font-family:monospace;letter-spacing:1px;flex-shrink:0;}
+  .emp-edit-btn, .emp-del-btn, .emp-history-btn{
+    border:none;
+    border-radius:8px;
+    padding:8px 11px;
+    font-size:11.5px;
+    font-weight:800;
+    letter-spacing:0.2px;
+    cursor:pointer;
+    flex-shrink:0;
+  }
+  .emp-history-btn{background:#EAF4EC;color:var(--seafoam-dark);}
+  .emp-history-btn:active{background:#D2EAD7;}
+  .emp-edit-btn{background:var(--sky);color:var(--navy-deep);}
+  .emp-edit-btn:active{background:#B9E4F0;}
+  .emp-del-btn{background:#FBE4E4;color:var(--coral);}
+  .emp-del-btn:active{background:#F6C9C9;}
+
+  .edit-active-note{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    background:#FFF3E0;
+    border:1px solid #F5D9A8;
+    border-radius:12px;
+    padding:12px 14px;
+    margin-bottom:16px;
+    font-size:12.5px;
+    color:#8A5A1E;
+    font-weight:600;
+  }
+  .edit-active-note button{
+    background:var(--coral);
+    color:#FFFFFF;
+    border:none;
+    border-radius:8px;
+    padding:8px 12px;
+    font-size:11.5px;
+    font-weight:800;
+    cursor:pointer;
+    flex-shrink:0;
+    white-space:nowrap;
+  }
+  .edit-day-card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:14px;
+    margin-bottom:10px;
+    box-shadow:0 3px 10px rgba(1,58,99,0.06);
+  }
+  .edit-day-header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:10px;
+  }
+  .edit-day-header .day-name{
+    font-weight:800;
+    font-size:14px;
+    color:var(--navy-deep);
+  }
+  .edit-day-header .day-date{
+    font-size:11px;
+    color:var(--muted);
+    font-weight:600;
+    margin-left:6px;
+  }
+  .add-seg-btn{
+    border:1.5px solid var(--ocean-bright);
+    background:var(--card);
+    color:var(--ocean);
+    border-radius:8px;
+    padding:6px 10px;
+    font-size:11.5px;
+    font-weight:800;
+    cursor:pointer;
+  }
+  .add-seg-btn:active{background:var(--sky);}
+  .edit-seg-row{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-bottom:8px;
+  }
+  .edit-seg-row input[type=time]{
+    flex:1;
+    min-width:0;
+    padding:9px 8px;
+    border-radius:9px;
+    border:1.5px solid var(--line);
+    background:var(--sand);
+    font-size:15px;
+    color:var(--ink);
+    font-family:var(--font-body);
+  }
+  .edit-seg-row input[type=time]:focus{outline:2px solid var(--ocean-bright);border-color:var(--ocean-bright);}
+  .edit-seg-row .seg-sep{color:var(--muted);font-size:12px;flex-shrink:0;}
+  .edit-seg-row .seg-del{
+    flex-shrink:0;
+    width:30px;height:30px;
+    border-radius:50%;
+    border:none;
+    background:#FBE4E4;
+    color:var(--coral);
+    font-size:16px;
+    font-weight:800;
+    cursor:pointer;
+  }
+  .edit-seg-row .seg-del:active{background:#F6C9C9;}
+  .edit-day-empty{
+    font-size:12px;
+    color:#B7C6D1;
+    font-style:italic;
+    margin-bottom:4px;
+  }
+
+  /* CLOCK PAGE */
+  .clock-header{
+    text-align:center;
+    margin-bottom:6px;
+  }
+  .clock-header .name{
+    font-family:var(--font-display);
+    font-size:23px;
+    color:var(--navy-deep);
+    margin:2px 0 2px;
+  }
+  .clock-header .weektotal{
+    font-size:12.5px;
+    color:var(--muted);
+    font-weight:600;
+    letter-spacing:0.2px;
+    line-height:1.5;
+  }
+  .clock-header .weektotal b{font-size:21px;color:var(--ocean);}
+  .badge-dot{
+    width:46px;height:46px;border-radius:50%;
+    margin:0 auto 8px;
+    display:flex;align-items:center;justify-content:center;
+    color:var(--card);font-weight:800;font-size:16px;
+    box-shadow:var(--shadow);
+  }
+  .status-pill{
+    text-align:center;
+    font-size:12px;
+    font-weight:800;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    margin:12px 0 16px;
+    color:var(--muted);
+  }
+  .status-pill.on{color:var(--seafoam-dark);}
+  .toggle-btn{
+    width:100%;
+    padding:20px;
+    border-radius:16px;
+    border:none;
+    font-size:17px;
+    font-weight:800;
+    letter-spacing:0.5px;
+    color:var(--card);
+    box-shadow:var(--shadow-btn);
+    margin-bottom:22px;
+    cursor:pointer;
+  }
+  .toggle-btn.start{background:linear-gradient(150deg, var(--seafoam), var(--seafoam-dark));}
+  .toggle-btn.stop{background:linear-gradient(150deg, var(--coral-light), var(--coral));}
+  .toggle-btn:active{filter:brightness(0.93);}
+  .toggle-btn:disabled{opacity:0.6;}
+
+  .week-card{
+    background:var(--card);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    border:1px solid var(--line);
+    padding:16px;
+    margin-bottom:16px;
+  }
+  .week-card h3{
+    font-size:11px;text-transform:uppercase;letter-spacing:1.5px;
+    color:var(--ocean);margin:0 0 10px;font-weight:700;
+    display:flex;justify-content:space-between;
+  }
+  .day-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    padding:9px 0;
+    border-bottom:1px solid var(--line);
+    font-size:13px;
+    gap:6px;
+  }
+  .day-row:last-child{border-bottom:none;}
+  .day-row .dlabel{font-weight:800;color:var(--navy-deep);width:36px;flex-shrink:0;}
+  .day-row.today .dlabel{color:var(--coral);}
+  .day-row .dsegs{flex:1;color:var(--muted);text-align:left;line-height:1.5;word-break:break-word;}
+  .day-row .dsegs .none{color:#B7C6D1;font-style:italic;}
+  .day-row .dtotal{font-weight:800;color:var(--ocean);flex-shrink:0;font-size:12.5px;}
+
+  .notes-card{
+    background:var(--card);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    border:1px solid var(--line);
+    padding:16px;
+    margin-bottom:16px;
+  }
+  .notes-card h3{
+    font-size:11px;text-transform:uppercase;letter-spacing:1.5px;
+    color:var(--ocean);margin:0 0 8px;font-weight:700;
+  }
+  .notes-card .txt{
+    font-size:13.5px;
+    color:var(--muted);
+    white-space:pre-wrap;
+    line-height:1.5;
+    min-height:20px;
+  }
+  .notes-card .txt.empty{color:#B7C6D1;font-style:italic;}
+
+  .history-week-card{margin-bottom:14px;}
+  .history-week-card h3{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+  }
+  .history-week-card h3 span:last-child{
+    color:var(--ocean);
+    font-size:14px;
+    font-family:var(--font-display);
+    font-weight:700;
+    text-transform:none;
+    letter-spacing:0;
+  }
+  .history-notes{
+    margin-top:10px;
+    padding-top:10px;
+    border-top:1px solid var(--line);
+    font-size:12.5px;
+    color:var(--muted);
+    line-height:1.5;
+  }
+  .history-notes .empty{color:#B7C6D1;font-style:italic;}
+  .history-save-btn{
+    width:100%;
+    margin-top:12px;
+    padding:12px;
+    border-radius:11px;
+    border:none;
+    font-weight:800;
+    font-size:13.5px;
+    letter-spacing:0.3px;
+    color:var(--card);
+    background:linear-gradient(135deg, var(--coral-light), var(--coral));
+    box-shadow:var(--shadow-btn);
+    cursor:pointer;
+  }
+  .history-save-btn:active{filter:brightness(0.94);}
+
+  .bottom-bar{
+    position:fixed;
+    bottom:0;left:0;right:0;
+    display:flex;
+    justify-content:center;
+    pointer-events:none;
+  }
+  .bottom-bar-inner{
+    width:100%;max-width:480px;
+    display:flex;gap:12px;
+    padding:12px 18px calc(14px + env(safe-area-inset-bottom));
+    background:linear-gradient(180deg, rgba(255,249,240,0) 0%, var(--sand) 32%);
+    pointer-events:auto;
+  }
+  .bottom-bar-inner button{
+    flex:1;
+    padding:15px;
+    border-radius:13px;
+    border:none;
+    font-weight:800;
+    font-size:14px;
+    letter-spacing:0.4px;
+    box-shadow:var(--shadow-btn);
+    cursor:pointer;
+  }
+  .bottom-bar-inner .bnotes{background:var(--navy-deep);color:var(--card);}
+  .bottom-bar-inner .bsave{background:linear-gradient(135deg, var(--coral-light), var(--coral));color:var(--card);}
+
+  /* MODAL */
+  .modal-overlay{
+    position:fixed;inset:0;
+    background:rgba(1,58,99,0.55);
+    display:flex;align-items:flex-end;justify-content:center;
+    z-index:50;
+  }
+  .modal-card{
+    width:100%;max-width:480px;
+    background:var(--card);
+    border-radius:22px 22px 0 0;
+    padding:22px 20px calc(22px + env(safe-area-inset-bottom));
+  }
+  .modal-card h3{
+    font-family:var(--font-display);
+    color:var(--navy-deep);
+    margin:0 0 12px;
+  }
+  .modal-card textarea{
+    width:100%;
+    min-height:120px;
+    border-radius:12px;
+    border:1.5px solid var(--line);
+    background:var(--sand);
+    padding:12px;
+    font-size:16px;
+    font-family:var(--font-body);
+    resize:vertical;
+    margin-bottom:14px;
+  }
+  .modal-card textarea:focus{outline:2px solid var(--ocean-bright);border-color:var(--ocean-bright);}
+  .modal-row{display:flex;gap:10px;}
+  .modal-row button{flex:1;}
+  .btn-cancel{background:var(--sky);color:var(--navy-deep);}
+
+  .confirm-text{font-size:14px;color:var(--muted);margin-bottom:18px;line-height:1.5;}
+
+  .toast{
+    position:fixed;
+    top:14px;left:50%;
+    transform:translateX(-50%);
+    background:var(--navy-deep);
+    color:var(--sand);
+    padding:11px 18px;
+    border-radius:30px;
+    font-size:13px;
+    font-weight:700;
+    box-shadow:var(--shadow);
+    z-index:100;
+    opacity:0;
+    transition:opacity .25s ease;
+    pointer-events:none;
+    max-width:90%;
+    text-align:center;
+  }
+  .toast.show{opacity:1;}
+  .toast.err{background:var(--coral);}
+
+  .signed-in-note{
+    text-align:center;
+    font-size:12px;
+    color:var(--muted);
+    margin-top:26px;
+    line-height:1.5;
+  }
+  .signed-in-note b{color:var(--navy-deep);}
+  .signed-in-note #switch-user-link{
+    color:var(--ocean);
+    font-weight:700;
+    text-decoration:underline;
+    cursor:pointer;
+  }
+
+  .loading-wrap{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:14px;
+    color:var(--ocean);
+    font-weight:700;
+    font-size:14px;
+    padding:60px 20px;
+    text-align:center;
+  }
+  .spinner{
+    width:38px;height:38px;
+    border-radius:50%;
+    border:4px solid var(--sky);
+    border-top-color:var(--ocean);
+    animation:spin 0.8s linear infinite;
+  }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+
+  .setup-card{
+    background:var(--card);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    border:1px solid var(--line);
+    padding:22px;
+    margin-top:16px;
+  }
+  .setup-card h2{font-family:var(--font-display);color:var(--navy-deep);margin-top:0;}
+  .setup-card p{font-size:13.5px;color:var(--muted);line-height:1.6;}
+  .setup-card code{
+    display:block;
+    background:var(--sand);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:10px 12px;
+    font-size:12px;
+    margin:10px 0;
+    word-break:break-all;
+  }
+
+  .emp-summary-card{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:14px;
+    margin-bottom:10px;
+    box-shadow:0 3px 10px rgba(1,58,99,0.07);
+  }
+  .esum-row{
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .emp-summary-card .badge-dot{width:40px;height:40px;font-size:13px;margin:0;flex-shrink:0;}
+  .esum-info{flex:1;min-width:0;}
+  .esum-name{font-weight:700;font-size:14.5px;color:var(--ink);}
+  .esum-code{font-size:11px;color:var(--muted);font-family:monospace;letter-spacing:0.5px;margin-top:2px;}
+  .esum-total{text-align:right;flex-shrink:0;}
+  .esum-total .num{font-weight:800;font-size:19px;color:var(--ocean);display:block;}
+  .esum-total .lbl{font-size:9px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;}
+  .esum-btn-row{display:flex;gap:10px;}
+  .esum-save-btn, .esum-history-btn{
+    flex:1;
+    padding:12px;
+    border-radius:10px;
+    border:none;
+    font-weight:800;
+    font-size:13.5px;
+    letter-spacing:0.3px;
+    box-shadow:var(--shadow-btn);
+    cursor:pointer;
+  }
+  .esum-save-btn{
+    color:var(--card);
+    background:linear-gradient(135deg, var(--coral-light), var(--coral));
+  }
+  .esum-save-btn:active{filter:brightness(0.94);}
+  .esum-history-btn{
+    color:var(--navy-deep);
+    background:var(--card);
+    border:1.5px solid var(--seafoam);
+  }
+  .esum-history-btn:active{background:#EAF4EC;}
+
+  /* ===================== SHARED: LIST / SEARCH / EMPTY ===================== */
+  .search-row{display:flex; gap:10px; margin-bottom:16px;}
+  .search-row input{
+    flex:1;
+    padding:13px 14px;
+    border-radius:11px;
+    border:1.5px solid var(--line);
+    background:var(--card);
+    font-size:15px;
+    color:var(--ink);
+  }
+  .search-row input:focus{outline:2px solid var(--ocean-bright);border-color:var(--ocean-bright);}
+  .newboat-btn{
+    width:100%;
+    padding:16px;
+    border-radius:14px;
+    border:none;
+    font-weight:800;
+    font-size:15px;
+    letter-spacing:0.3px;
+    cursor:pointer;
+    color:var(--card);
+    background:linear-gradient(135deg, var(--ocean-bright), var(--ocean));
+    box-shadow:var(--shadow-btn);
+    margin-bottom:20px;
+  }
+  .newboat-btn:active{filter:brightness(0.94);}
+  .empty-note{text-align:center; color:var(--muted); font-size:13px; margin:20px 0 30px; line-height:1.6;}
+
+  /* ===================== SHARED: LIST ROW (boats + orders) ===================== */
+  .boat-row{
+    display:flex;flex-direction:column;gap:10px;
+    background:var(--card);
+    padding:14px;
+    border-radius:14px;
+    margin-bottom:10px;
+    box-shadow:0 3px 10px rgba(1,58,99,0.08);
+    border:1px solid var(--line);
+    cursor:pointer;
+  }
+  .boat-row-top{display:flex; align-items:center; gap:12px;}
+  .boat-row .ico{
+    width:44px;height:44px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-size:21px;flex-shrink:0;
+    box-shadow:0 2px 8px rgba(1,58,99,0.15);
+    overflow:hidden;
+    background:var(--sky);
+  }
+  .boat-row .ico img{width:100%;height:100%;object-fit:cover;}
+  .boat-row .info{flex:1;min-width:0;}
+  .boat-row .nm{font-weight:700;font-size:14.5px;color:var(--ink);}
+  .boat-row .sub{font-size:12px;color:var(--muted);margin-top:2px;}
+  .boat-row .arrow{color:var(--ocean);font-size:16px;flex-shrink:0;}
+  .status-dots{display:flex; align-items:center; gap:9px; padding-top:8px; border-top:1px solid var(--line);}
+  .status-dots .sd-label{font-size:9.5px;text-transform:uppercase;letter-spacing:1px;font-weight:800;color:var(--muted);margin-right:2px;}
+  .status-dots .sd-text{margin-left:auto;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:0.5px;}
+  .status-dots .sd-text.red{color:var(--coral);}
+  .status-dots .sd-text.blue{color:var(--ocean);}
+  .status-dots .sd-text.green{color:var(--seafoam-dark);}
+  .status-dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);cursor:pointer;flex-shrink:0;transition:transform .1s ease;}
+  .status-dot:active{transform:scale(0.9);}
+  .status-dot.red{background:var(--coral);}
+  .status-dot.blue{background:var(--ocean);}
+  .status-dot.green{background:var(--seafoam-dark);}
+  .status-dot.active{border-color:var(--navy-deep); box-shadow:0 0 0 2px rgba(1,58,99,0.15);}
+
+  /* ===================== SHARED: VESSEL / ITEM HERO ===================== */
+  .vessel-hero{
+    display:flex; align-items:center; gap:14px;
+    background:linear-gradient(135deg, var(--navy-deep), var(--ocean));
+    border-radius:var(--radius);
+    padding:18px;
+    margin-bottom:16px;
+    box-shadow:var(--shadow);
+  }
+  .vessel-hero .hero-ico{
+    width:56px;height:56px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-size:28px;flex-shrink:0;
+    box-shadow:0 2px 8px rgba(0,0,0,0.2);
+    overflow:hidden;
+    background:var(--sky);
+  }
+  .vessel-hero .hero-ico img{width:100%;height:100%;object-fit:cover;}
+  .vessel-hero .hero-info{flex:1;min-width:0;}
+  .vessel-hero .hero-name{
+    font-family:var(--font-display); font-size:18px; font-weight:700; color:var(--card);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .vessel-hero .hero-sub{font-size:12.5px; color:var(--sky); margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+
+  /* ===================== SHARED: PHOTOS ===================== */
+  .photo-grid{display:grid; grid-template-columns: repeat(3, 1fr); gap:10px;}
+  .photo-slot{
+    position:relative; aspect-ratio:1/1; border-radius:12px; overflow:hidden;
+    background:var(--sand); border:1.5px dashed var(--line);
+    display:flex; align-items:center; justify-content:center; cursor:pointer;
+  }
+  .photo-slot img{width:100%;height:100%;object-fit:cover;display:block;}
+  .photo-slot .plus{font-size:26px; color:var(--ocean); font-weight:300;}
+  .photo-slot .rm{
+    position:absolute; top:5px; right:5px; width:22px; height:22px; border-radius:50%;
+    background:rgba(1,58,99,0.75); color:#fff; font-size:13px; font-weight:800;
+    display:flex; align-items:center; justify-content:center; cursor:pointer; z-index:2;
+  }
+
+  /* ===================== ORDERS: STATUS PICKER ===================== */
+  .status-picker{display:flex; gap:10px;}
+  .status-choice{
+    flex:1; padding:14px 8px; border-radius:12px; border:2px solid var(--line);
+    text-align:center; cursor:pointer; font-weight:800; font-size:12.5px; letter-spacing:0.3px;
+    color:var(--muted); background:var(--sand);
+  }
+  .status-choice .dot-big{width:20px;height:20px;border-radius:50%;margin:0 auto 6px;}
+  .status-choice.red .dot-big{background:var(--coral);}
+  .status-choice.blue .dot-big{background:var(--ocean);}
+  .status-choice.green .dot-big{background:var(--seafoam-dark);}
+  .status-choice.selected{border-color:var(--navy-deep); background:var(--card); color:var(--ink);}
+
+  /* ===================== BOAT CHECKLIST: COLLAPSIBLE SECTIONS ===================== */
+  .section-card{
+    background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow);
+    border:1px solid var(--line); margin-bottom:14px; overflow:hidden;
+  }
+  .section-card summary{
+    list-style:none; cursor:pointer; padding:16px 18px; display:flex; align-items:center; gap:10px;
+    font-family:var(--font-display); font-weight:700; color:var(--navy-deep); font-size:15.5px;
+  }
+  .section-card summary::-webkit-details-marker{display:none;}
+  .section-card summary .emoji{font-size:19px;}
+  .section-card summary .chev{margin-left:auto; color:var(--ocean); font-size:13px; transition:transform .15s ease;}
+  .section-card[open] summary .chev{transform:rotate(180deg);}
+  .section-body{padding:4px 18px 18px; border-top:1px solid var(--line);}
+  .section-card.static-card{padding:18px;}
+  .section-card.static-card h3{
+    font-family:var(--font-display); font-weight:700; color:var(--navy-deep); font-size:15.5px;
+    margin:0 0 14px; display:flex; align-items:center; gap:9px;
+  }
+
+  .radio-row{display:flex; gap:16px; flex-wrap:wrap; margin-top:2px;}
+  .radio-opt{display:flex; align-items:center; gap:6px; font-size:13.5px; color:var(--ink); cursor:pointer;}
+  .radio-opt input{width:17px;height:17px; accent-color:var(--ocean);}
+
+  .chk-grid{display:grid; grid-template-columns:1fr 1fr; gap:4px 10px;}
+  .chk-item{display:flex; align-items:center; gap:8px; padding:7px 2px; font-size:13px; color:var(--ink); cursor:pointer;}
+  .chk-item input{width:18px;height:18px; flex-shrink:0; accent-color:var(--seafoam-dark);}
+  .chk-cat{margin-bottom:14px;}
+  .chk-cat h4{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted); margin:0 0 6px; font-weight:800;}
+
+  .parts-table{width:100%; margin-top:6px;}
+  .parts-head{display:grid; grid-template-columns:50px 1fr; gap:8px; font-size:9.5px; text-transform:uppercase; letter-spacing:0.5px; color:var(--muted); font-weight:800; padding:0 2px 4px;}
+  .parts-row{display:grid; grid-template-columns:50px 1fr; gap:8px; align-items:center; margin-bottom:6px;}
+  .parts-row input{width:100%; padding:8px 6px; border-radius:8px; border:1.5px solid var(--line); background:var(--sand); font-size:12.5px; color:var(--ink);}
+  .parts-row .del-row{grid-column:1/-1; text-align:right; font-size:11px; color:var(--coral); font-weight:700; cursor:pointer; margin:-2px 0 8px;}
+  .add-part-btn{width:100%; padding:11px; border-radius:10px; border:1.5px dashed var(--ocean); background:transparent; color:var(--ocean); font-weight:800; font-size:13px; cursor:pointer; margin-top:4px;}
+
+  .totals-box{margin-top:14px; padding-top:14px; border-top:1.5px dashed var(--line);}
+  .totals-row{display:flex; justify-content:space-between; align-items:center; font-size:13.5px; color:var(--muted); margin-bottom:8px;}
+  .totals-row.grand{font-size:17px; font-weight:800; color:var(--navy-deep); margin-top:6px;}
+  .totals-row input{width:90px; padding:8px 10px; border-radius:8px; border:1.5px solid var(--line); background:var(--sand); font-size:13.5px; text-align:right; color:var(--ink);}
+
+  .quote-badge{display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:20px; font-size:10.5px; font-weight:800; letter-spacing:0.3px; text-transform:uppercase; margin-top:8px; width:fit-content;}
+  .quote-badge.pending{background:#FFF3D6; color:#9A6A00;}
+  .quote-badge.approved{background:#DCF3EA; color:var(--seafoam-dark);}
+  .quote-badge.declined{background:#FBE1E2; color:var(--coral);}
+
+  .quote-parts-table{width:100%; margin-top:6px;}
+  .quote-parts-head{display:grid; grid-template-columns:46px 1fr 70px 70px; gap:6px; font-size:9.5px; text-transform:uppercase; letter-spacing:0.5px; color:var(--muted); font-weight:800; padding:0 2px 4px;}
+  .quote-parts-row{display:grid; grid-template-columns:46px 1fr 70px 70px; gap:6px; align-items:center; margin-bottom:6px;}
+  .quote-parts-row input{width:100%; padding:8px 6px; border-radius:8px; border:1.5px solid var(--line); background:var(--sand); font-size:12px; color:var(--ink);}
+  .quote-parts-row .qdel{grid-column:1/-1; text-align:right; font-size:11px; color:var(--coral); font-weight:700; cursor:pointer; margin:-2px 0 8px;}
+
+  .quote-share-box{background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow); border:1px solid var(--line); padding:18px; margin-bottom:14px;}
+  .quote-share-box h3{font-family:var(--font-display); color:var(--navy-deep); margin:0 0 10px; font-size:16px;}
+  .quote-link-box{background:var(--sand); border:1.5px solid var(--line); border-radius:10px; padding:11px 12px; font-size:12px; color:var(--muted); word-break:break-all; margin-bottom:12px;}
+  .quote-share-actions{display:flex; gap:10px;}
+  .quote-share-actions button{flex:1; padding:13px; border-radius:11px; border:none; font-weight:800; font-size:13px; cursor:pointer; box-shadow:var(--shadow-btn);}
+  .qcopy{background:var(--sky); color:var(--navy-deep);}
+  .qemail{background:linear-gradient(135deg, var(--ocean-bright), var(--ocean)); color:var(--card);}
+
+  /* ===================== PUBLIC QUOTE PAGE ===================== */
+  .public-quote-wrap{ max-width:520px; margin:0 auto; padding:0 0 60px; width:100%; box-sizing:border-box; overflow-x:hidden; }
+  .pq-header{
+    background:linear-gradient(135deg, var(--navy-deep), var(--ocean)); color:var(--card);
+    padding:32px 22px 26px; text-align:center; border-radius:0 0 22px 22px; margin-bottom:20px;
+  }
+  .pq-header .pq-brand{font-family:var(--font-display); font-size:26px; font-weight:700; letter-spacing:0.3px;}
+  .pq-header .pq-tag{font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--sky); margin-top:6px; font-weight:700;}
+  .pq-header .pq-quotenum{margin-top:16px; font-size:12.5px; color:var(--sky);}
+  .pq-section{background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow); border:1px solid var(--line); padding:18px; margin:0 18px 14px; box-sizing:border-box;}
+  .pq-section h3{font-family:var(--font-display); color:var(--navy-deep); margin:0 0 12px; font-size:16px; display:flex; align-items:center; gap:8px;}
+  .pq-row{display:flex; justify-content:space-between; align-items:flex-start; gap:14px; font-size:13.5px; color:var(--ink); padding:6px 0; border-bottom:1px solid var(--line);}
+  .pq-row:last-child{border-bottom:none;}
+  .pq-row .lbl{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .pq-row > span:not(.lbl){text-align:right; word-break:break-word; overflow-wrap:anywhere; min-width:0;}
+  .pq-line-item{display:flex; justify-content:space-between; align-items:flex-start; gap:14px; font-size:13px; padding:5px 0; color:var(--ink);}
+  .pq-line-item span:first-child{word-break:break-word; overflow-wrap:anywhere; min-width:0;}
+  .pq-line-item span:last-child{flex-shrink:0; white-space:nowrap;}
+  .pq-total-box{
+    background:linear-gradient(135deg, var(--navy-deep), var(--ocean)); border-radius:var(--radius); padding:18px; margin:0 18px 14px;
+    color:var(--card); display:flex; justify-content:space-between; align-items:center; box-sizing:border-box;
+  }
+  .pq-total-box .lbl{font-size:13px; letter-spacing:1px; text-transform:uppercase; opacity:0.85;}
+  .pq-total-box .amt{font-family:var(--font-display); font-size:26px; font-weight:700;}
+  .pq-actions{display:flex; gap:12px; margin:0 18px 14px; box-sizing:border-box;}
+  .pq-actions button{flex:1; padding:16px; border-radius:14px; border:none; font-weight:800; font-size:14.5px; cursor:pointer; box-shadow:var(--shadow-btn);}
+  .pq-approve{background:linear-gradient(135deg, var(--seafoam), var(--seafoam-dark)); color:var(--card);}
+  .pq-decline{background:linear-gradient(135deg, var(--coral-light), var(--coral)); color:var(--card);}
+  .pq-approve:disabled{opacity:0.45; cursor:not-allowed;}
+  .pq-terms-text{
+    max-height:220px; overflow-y:auto; font-size:12px; line-height:1.6; color:var(--muted);
+    white-space:pre-wrap; overflow-wrap:anywhere; word-break:break-word;
+    background:var(--sand); border:1px solid var(--line); border-radius:10px; padding:12px; margin-bottom:14px;
+  }
+  .pq-terms-check{display:flex; align-items:flex-start; gap:10px; font-size:13px; color:var(--ink); font-weight:600; cursor:pointer; line-height:1.4;}
+  .pq-terms-check input{width:20px;height:20px; flex-shrink:0; margin-top:1px; accent-color:var(--seafoam-dark);}
+  .pq-status-banner{margin:0 18px 14px; padding:18px; border-radius:var(--radius); text-align:center; font-weight:800; font-size:15px; box-sizing:border-box;}
+  .pq-status-banner.approved{background:#DCF3EA; color:var(--seafoam-dark);}
+  .pq-status-banner.declined{background:#FBE1E2; color:var(--coral);}
+  .pq-footer{text-align:center; font-size:11.5px; color:var(--muted); padding:10px 18px 0; line-height:1.7;}
+
+  /* ===================== SHARED MODULE BOTTOM-BAR BUTTONS ===================== */
+  .msave{background:linear-gradient(135deg, var(--seafoam), var(--seafoam-dark)); color:var(--card);}
+  .mdelete{background:linear-gradient(135deg, var(--coral-light), var(--coral)); color:var(--card); flex:0 0 52px;}
+  .mquote{background:linear-gradient(135deg, #FFD166, #F5A623); color:var(--navy-deep); flex:0 0 52px;}
+
+  /* ===================== CALENDAR ===================== */
+  .cal-nav{display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;}
+  .cal-nav .cal-title{font-family:var(--font-display); font-size:19px; font-weight:700; color:var(--navy-deep);}
+  .cal-nav-btn{
+    width:38px;height:38px; border-radius:50%; background:var(--card); border:1.5px solid var(--line); color:var(--ocean);
+    display:flex; align-items:center; justify-content:center; font-size:18px; font-weight:800; cursor:pointer;
+    box-shadow:0 2px 6px rgba(1,58,99,0.08);
+  }
+  .cal-nav-btn:active{background:var(--sky);}
+  .cal-grid{display:grid; grid-template-columns:repeat(7, 1fr); gap:4px; margin-bottom:20px;}
+  .cal-dow{text-align:center; font-size:10px; font-weight:800; letter-spacing:0.5px; text-transform:uppercase; color:var(--muted); padding-bottom:6px;}
+  .cal-day{
+    aspect-ratio:1/1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    border-radius:12px; font-size:13.5px; font-weight:700; color:var(--ink);
+    background:var(--card); border:1.5px solid var(--line); cursor:pointer; position:relative;
+  }
+  .cal-day.muted{color:#C3D2DE; background:transparent; border-color:transparent; cursor:default;}
+  .cal-day.today{border-color:var(--ocean-bright); border-width:2px;}
+  .cal-day.selected{background:linear-gradient(135deg, var(--ocean-bright), var(--ocean)); color:var(--card); border-color:transparent;}
+  .cal-day .dot{width:5px;height:5px;border-radius:50%;background:var(--coral);margin-top:3px;}
+  .cal-day.selected .dot{background:var(--card);}
+  .day-panel{background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow); border:1px solid var(--line); padding:18px; margin-bottom:16px;}
+  .day-panel h3{font-family:var(--font-display); color:var(--navy-deep); margin:0 0 14px; font-size:16px;}
+  .day-event{display:flex; align-items:flex-start; gap:10px; background:var(--sand); border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin-bottom:10px; cursor:pointer;}
+  .day-event .dot-ico{width:9px;height:9px;border-radius:50%;background:var(--coral);margin-top:5px;flex-shrink:0;}
+  .day-event .info{flex:1; min-width:0;}
+  .day-event .ttl{font-weight:700; font-size:14px; color:var(--ink);}
+  .day-event .nts{font-size:12.5px; color:var(--muted); margin-top:3px; white-space:pre-wrap; overflow-wrap:anywhere;}
+  .day-event .arrow{color:var(--ocean); font-size:15px; flex-shrink:0;}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* ===================== SUPABASE CONFIG ===================== */
+/* Paste your own Project URL + anon public key from Supabase
+   Project Settings > API. See the setup comment at the top of
+   this file for the SQL that creates the required tables.     */
+const SUPABASE_URL = 'https://pchauhqakrtnurxdxtdi.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_sa6PHioK4xaYS_ihWjUvWQ_FIND38D_';
+
+const SUPABASE_CONFIGURED = !SUPABASE_URL.includes('YOUR_') && !SUPABASE_ANON_KEY.includes('YOUR_');
+let sbClient = null;
+if(SUPABASE_CONFIGURED && window.supabase){
+  sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+}
+
+/* ===================== I18N ===================== */
+const STRINGS = {
+  en: {
+    marinaName: 'Texas Gulf Marina',
+    homeTitle: 'Welcome Aboard',
+    homeSub: 'Crew Dashboard',
+    tileClock: 'Time Clock',
+    tileSchedule: 'Calendar',
+    tileBoats: 'Boat Checklist',
+    tileReports: 'Orders',
+    gateTitle: 'Marina Access',
+    gateHint: 'Enter your 4-digit code to continue',
+    adminBadge: 'Admin',
+    masterBadge: 'Owner',
+    signedInAs: 'Signed in as',
+    switchUser: 'Not you? Switch code',
+    comingSoonToast: 'This section is coming online in the next update.',
+    codeTitle: 'Employee Code',
+    codeHint: 'Enter your 4-digit code to clock in',
+    keypadClear: 'Clear',
+    codeErrorInvalid: 'Invalid code. Try again.',
+    createTitle: 'Add New Employee',
+    fieldName: 'Name',
+    namePlaceholder: 'e.g. Jamie Rivera',
+    fieldColor: 'Color',
+    fieldCode: '4-Digit Code',
+    codePlaceholder: 'e.g. 4521',
+    createBtn: 'Create Employee',
+    errNoName: 'Please enter a name.',
+    errCodeLen: 'Code must be exactly 4 digits.',
+    errCodeUsed: 'That code is already in use.',
+    empListHeader: 'Current Employees — tap to remove',
+    noEmployees: 'No employees yet.',
+    removeLabel: 'Remove',
+    editHoursBtn: 'Edit Hours',
+    historyBtn: 'History',
+    payrollHistoryTitle: 'Last 6 Weeks \u2014 Payroll History',
+    editHoursTitle: 'Edit Time Clock',
+    addTimeBtn: '+ Add',
+    saveChangesBtn: 'Save Changes',
+    cancelEdit: 'Cancel',
+    invalidTimeError: 'End time must be after start time for at least one entry. Fix it before saving.',
+    hoursUpdatedToast: 'Hours updated',
+    activeSessionNote: (time) => `Currently clocked in since ${time}.`,
+    forceClockOutBtn: 'Clock Out Now',
+    noEntriesDay: 'No time logged',
+    confirmRemoveTitle: 'Remove Employee?',
+    confirmRemove: (name, code) => `This will remove ${name} (code ${code}) from the roster. Their saved hours history is kept on record.`,
+    cancel: 'Cancel',
+    remove: 'Remove',
+    employeeCreatedToast: 'Employee created',
+    employeeRemovedToast: 'Employee removed',
+    weekOf: 'Week of',
+    hrsThisWeek: 'hrs this week',
+    clockedIn: 'Currently Clocked In',
+    clockedOut: 'Currently Clocked Out',
+    startWork: 'START WORK',
+    stopWork: 'STOP WORK',
+    thisWeek: 'This Week',
+    today: 'Today',
+    noHours: 'No hours logged',
+    notesHeader: 'Notes',
+    noNotes: 'No notes left this week.',
+    notesBtn: 'Notes',
+    saveBtn: 'Save',
+    notesModalTitle: 'Weekly Notes',
+    notesPlaceholder: 'Leave a note for the boss...',
+    saveNote: 'Save Note',
+    noteSavedToast: 'Note saved',
+    sheetSavedToast: 'Time sheet saved',
+    saveOptionsTitle: 'Save Time Sheet',
+    saveOptionsBody: "This week's time sheet is ready as an image.",
+    savePhotosBtn: 'Save to Photos',
+    saveDownloadBtn: 'Download File',
+    shareUnavailable: 'Saving to Photos isn\u2019t supported on this browser \u2014 downloading instead.',
+    sheetGenError: 'Could not generate the image. Try again, or save fewer employees at once.',
+    multiPartBody: (n) => `Too many employees for one image, so this is split into ${n} sheets \u2014 one per part.`,
+    employeeCodeLabel: 'Employee Code',
+    totalHoursLabel: 'TOTAL HOURS',
+    dayHeader: 'DAY',
+    timeLoggedHeader: 'TIME LOGGED',
+    hoursHeader: 'HOURS',
+    weekTotalLabel: 'WEEK TOTAL',
+    notesForBossLabel: 'NOTES',
+    generatedFooter: 'Generated',
+    weeklyTimeSheet: 'Weekly Time Sheet',
+    loading: 'Loading...',
+    connError: "Couldn't connect. Check your internet connection.",
+    setupTitle: 'Supabase Setup Needed',
+    setupBody: "This app stores data in Supabase so it works as a real shared time clock. Open the HTML file, find SUPABASE_URL and SUPABASE_ANON_KEY near the top of the script, and paste in your project's values. The SQL needed to create the tables is in a comment at the top of the file.",
+    masterTitle: 'All Employees',
+    masterSheetTitle: 'Weekly Summary \u2014 All Employees',
+    saveAllBtn: 'Save All Sheets',
+    employeeSingular: 'employee',
+    employeePlural: 'employees',
+    dayLabels: {mon:'Mon',tue:'Tue',wed:'Wed',thu:'Thu',fri:'Fri',sat:'Sat',sun:'Sun'},
+
+    /* -- Boat Checklist -- */
+    boatSub: 'Boat Checklist',
+    boatNewBtn: '+ New Boat / Job',
+    boatSearchPlaceholder: 'Search by boat, customer, or HIN...',
+    boatLoading: 'Loading jobs...',
+    boatLoadError: "Couldn't load jobs.",
+    boatEmptyNote: 'No jobs found.<br>Tap "New Boat / Job" above to add one.',
+    boatUnnamed: 'Unnamed Vessel',
+    boatUntitledVessel: 'Untitled Vessel',
+    boatNoCustomer: 'No customer name',
+    boatNoCustomerYet: 'No customer yet',
+    boatQuoteLabel: 'Quote',
+    statusLabel: 'Status',
+    statusNeed: 'Need',
+    statusOrdered: 'Ordered',
+    statusReady: 'Ready',
+    secPhotos: 'Photos',
+    secJobInfo: 'Job Info',
+    secVesselInfo: 'Vessel Information',
+    secCustomerInfo: 'Customer Information',
+    secEngineInfo: 'Engine Information',
+    secComplaint: 'Complaint & Symptoms',
+    secDamage: 'Damage / Inspection Check',
+    secSystems: 'Systems Checked',
+    secWorkPerformed: 'Work Performed / Notes',
+    secParts: 'Parts & Materials',
+    secRecommendations: 'Technician Recommendations',
+    fJobNumber: 'Job / Work Order #',
+    fDate: 'Date',
+    fTechnician: 'Technician',
+    fVesselName: 'Vessel Name',
+    fHullId: 'Hull ID (HIN)',
+    fYear: 'Year',
+    fLength: 'Length',
+    fMakeModel: 'Make / Model',
+    fRegistration: 'Registration #',
+    fPortOfRegistry: 'Port of Registry',
+    fLocation: 'Location',
+    fCustomerName: 'Customer Name',
+    fPhone: 'Phone',
+    fEmail: 'Email',
+    fAddress: 'Address',
+    fCity: 'City',
+    fState: 'State',
+    fZip: 'Zip',
+    fEngineMake: 'Engine Make',
+    fEngineModel: 'Engine Model',
+    fSerialNumber: 'Serial Number',
+    fEngineHours: 'Engine Hours',
+    fFuelType: 'Fuel Type',
+    fuelGas: 'Gas',
+    fuelDiesel: 'Diesel',
+    fDriveType: 'Drive Type',
+    driveOutboard: 'Outboard',
+    driveSterndrive: 'Sterndrive',
+    driveInboard: 'Inboard',
+    fNumEngines: '# of Engines',
+    fTotalHp: 'Total HP',
+    fComplaint: 'Customer Complaint / Request',
+    symptomsHeader: 'Reported Symptoms',
+    fOtherSymptom: 'Other Symptom',
+    fOther: 'Other',
+    fHoursLabor: 'Hours of Labor',
+    colQty: 'Qty',
+    colPartDesc: 'Part / Description',
+    addPartBtn: '+ Add Part / Material',
+    saveJobBtn: 'Save Job',
+    savingBtn: 'Saving...',
+    jobSavedToast: 'Job saved ✓',
+    jobDeletedToast: 'Job deleted',
+    deleteJobTitle: 'Delete Job?',
+    deleteJobBody: 'This will permanently delete this job and all its checklist data.',
+    saveFailedToast: 'Save failed: ',
+    deleteFailedToast: 'Delete failed: ',
+    maxPhotosToast: 'Max 3 photos allowed',
+    photoLoadError: 'Could not load image',
+
+    /* -- Quote Builder / Public Quote -- */
+    quoteSub: 'Build Quote',
+    quoteLoading: 'Loading quote...',
+    quoteNotFound: 'This quote could not be found.',
+    quoteSavedToast: 'Quote saved ✓',
+    quoteStatus_pending: 'Pending',
+    quoteStatus_approved: 'Approved',
+    quoteStatus_declined: 'Declined',
+    secCustomerVessel: 'Customer & Vessel',
+    fCustomerEmail: 'Customer Email',
+    secScope: 'Scope of Work',
+    secLabor: 'Labor',
+    fLaborRate: 'Labor Rate ($/hr)',
+    fLaborHours: 'Labor Hours',
+    colDesc: 'Description',
+    colPrice: 'Price',
+    colTotal: 'Total',
+    secEquipmentFees: 'Equipment / Yard Fees',
+    fEquipmentFees: 'Equipment / Yard Fees ($)',
+    secTimeline: 'Timeline',
+    fEstStart: 'Estimated Start',
+    fEstEnd: 'Estimated End',
+    secPaymentTerms: 'Payment Terms',
+    fDeposit: 'Deposit Amount ($)',
+    fPaymentSchedule: 'Payment Schedule',
+    fPaymentMethods: 'Accepted Payment Methods',
+    paymentMethodsPlaceholder: 'Cash, check, card, ACH...',
+    fLateFee: 'Late Fee Terms',
+    secExclusions: 'Exclusions',
+    partsTotal: 'Parts Total',
+    laborTotal: 'Labor Total',
+    equipmentFeesLabel: 'Equipment / Yard Fees',
+    grandTotal: 'Grand Total',
+    shareQuoteTitle: 'Share This Quote',
+    copyLinkBtn: 'Copy Link',
+    emailQuoteBtn: 'Email Quote',
+    linkCopiedToast: 'Link copied ✓',
+    copyFailedToast: 'Could not copy link',
+    quoteEmailSubject: 'Quote from Texas Gulf Marina',
+    quoteEmailBody: (name, link) => `Hi ${name || 'there'},\n\nPlease review your service quote from Texas Gulf Marina using the link below. You can approve or decline it right from the page.\n\n${link}\n\nThank you,\nTexas Gulf Marina`,
+    saveQuoteBtn: 'Save Quote',
+    serviceQuoteTag: 'Service Quote',
+    pricingHeader: 'Pricing',
+    hrsAbbrev: 'hrs',
+    termsHeader: 'Terms & Conditions',
+    termsAgreeLabel: 'I have read and agree to the Terms & Conditions above',
+    approveQuoteBtn: 'Approve Quote',
+    declineQuoteBtn: 'Decline Quote',
+    quoteApprovedBanner: 'Quote Approved',
+    quoteDeclinedBanner: 'Quote Declined',
+    onDate: 'on',
+    scheduleLabel: 'Schedule',
+    acceptedMethodsLabel: 'Accepted Methods',
+    lateFeesLabel: 'Late Fees',
+    confirmApproveTitle: 'Approve Quote?',
+    confirmApproveBody: 'Are you sure you want to approve this quote?',
+    confirmDeclineTitle: 'Decline Quote?',
+    confirmDeclineBody: 'Are you sure you want to decline this quote?',
+    somethingWrongToast: 'Something went wrong: ',
+
+    /* -- Orders -- */
+    orderSub: 'Parts Orders',
+    orderNewBtn: '+ Create Order',
+    orderSearchPlaceholder: 'Search by item, part #, or boat/job...',
+    orderLoading: 'Loading orders...',
+    orderLoadError: "Couldn't load orders.",
+    orderEmptyNote: 'No orders found.<br>Tap "Create Order" above to add one.',
+    orderUnnamed: 'Unnamed Item',
+    orderUntitledItem: 'Untitled Item',
+    orderNoBoatJob: 'No boat/job set',
+    qtyLabel: 'Qty',
+    secStatus: 'Status',
+    secOrderDetails: 'Order Details',
+    fItemName: 'Item Name',
+    fLink: 'Link',
+    fPartNumber: 'Part Number',
+    fQuantity: 'Quantity',
+    fBoatJobName: 'Boat / Job Name',
+    fDateNeeded: 'Date Needed',
+    secNote: 'Note',
+    saveOrderBtn: 'Save Order',
+    orderSavedToast: 'Order saved ✓',
+    orderDeletedToast: 'Order deleted',
+    deleteOrderTitle: 'Delete Order?',
+    deleteOrderBody: 'This will permanently delete this order.',
+
+    /* -- Calendar -- */
+    calSub: 'Marina Calendar',
+    calLoading: 'Loading calendar...',
+    calLoadError: "Couldn't load events.",
+    calNoEvents: 'No events this day.',
+    calAddEventBtn: '+ Add Event',
+    calNewEvent: 'New Event',
+    calUntitledEvent: 'Untitled Event',
+    secEventDetails: 'Event Details',
+    fTitle: 'Title',
+    fNotes: 'Notes',
+    saveEventBtn: 'Save Event',
+    eventSavedToast: 'Event saved ✓',
+    eventDeletedToast: 'Event deleted',
+    deleteEventTitle: 'Delete Event?',
+    deleteEventBody: 'This will permanently delete this event.',
+    pickDateToast: 'Please pick a date'
+  },
+  es: {
+    marinaName: 'Texas Gulf Marina',
+    homeTitle: 'Bienvenido a Bordo',
+    homeSub: 'Panel de la Tripulación',
+    tileClock: 'Reloj de Horario',
+    tileSchedule: 'Calendario',
+    tileBoats: 'Lista de Botes',
+    tileReports: 'Pedidos',
+    gateTitle: 'Acceso a la Marina',
+    gateHint: 'Ingresa tu código de 4 dígitos para continuar',
+    adminBadge: 'Administrador',
+    masterBadge: 'Dueño',
+    signedInAs: 'Sesión iniciada como',
+    switchUser: '¿No eres tú? Cambiar código',
+    comingSoonToast: 'Esta sección estará disponible en la próxima actualización.',
+    codeTitle: 'Código de Empleado',
+    codeHint: 'Ingresa tu código de 4 dígitos para marcar entrada',
+    keypadClear: 'Borrar',
+    codeErrorInvalid: 'Código inválido. Intenta de nuevo.',
+    createTitle: 'Agregar Nuevo Empleado',
+    fieldName: 'Nombre',
+    namePlaceholder: 'ej. Jamie Rivera',
+    fieldColor: 'Color',
+    fieldCode: 'Código de 4 Dígitos',
+    codePlaceholder: 'ej. 4521',
+    createBtn: 'Crear Empleado',
+    errNoName: 'Por favor ingresa un nombre.',
+    errCodeLen: 'El código debe tener exactamente 4 dígitos.',
+    errCodeUsed: 'Ese código ya está en uso.',
+    empListHeader: 'Empleados Actuales — toca para eliminar',
+    noEmployees: 'Aún no hay empleados.',
+    removeLabel: 'Eliminar',
+    editHoursBtn: 'Editar Horas',
+    historyBtn: 'Historial',
+    payrollHistoryTitle: 'Últimas 6 Semanas \u2014 Historial de Nómina',
+    editHoursTitle: 'Editar Reloj de Horario',
+    addTimeBtn: '+ Agregar',
+    saveChangesBtn: 'Guardar Cambios',
+    cancelEdit: 'Cancelar',
+    invalidTimeError: 'La hora de fin debe ser posterior a la hora de inicio en al menos una entrada. Corrígelo antes de guardar.',
+    hoursUpdatedToast: 'Horas actualizadas',
+    activeSessionNote: (time) => `Actualmente trabajando desde las ${time}.`,
+    forceClockOutBtn: 'Marcar Salida Ahora',
+    noEntriesDay: 'Sin horas registradas',
+    confirmRemoveTitle: '¿Eliminar Empleado?',
+    confirmRemove: (name, code) => `Esto eliminará a ${name} (código ${code}) del equipo. Su historial de horas guardadas se conserva.`,
+    cancel: 'Cancelar',
+    remove: 'Eliminar',
+    employeeCreatedToast: 'Empleado creado',
+    employeeRemovedToast: 'Empleado eliminado',
+    weekOf: 'Semana del',
+    hrsThisWeek: 'hrs esta semana',
+    clockedIn: 'Actualmente Trabajando',
+    clockedOut: 'Actualmente Fuera de Turno',
+    startWork: 'INICIAR TRABAJO',
+    stopWork: 'TERMINAR TRABAJO',
+    thisWeek: 'Esta Semana',
+    today: 'Hoy',
+    noHours: 'Sin horas registradas',
+    notesHeader: 'Notas',
+    noNotes: 'No se dejaron notas esta semana.',
+    notesBtn: 'Notas',
+    saveBtn: 'Guardar',
+    notesModalTitle: 'Notas Semanales',
+    notesPlaceholder: 'Deja una nota para el jefe...',
+    saveNote: 'Guardar Nota',
+    noteSavedToast: 'Nota guardada',
+    sheetSavedToast: 'Hoja de horario guardada',
+    saveOptionsTitle: 'Guardar Hoja de Horas',
+    saveOptionsBody: 'La hoja de horas de esta semana está lista como imagen.',
+    savePhotosBtn: 'Guardar en Fotos',
+    saveDownloadBtn: 'Descargar Archivo',
+    shareUnavailable: 'Guardar en Fotos no es compatible con este navegador \u2014 se descargará en su lugar.',
+    sheetGenError: 'No se pudo generar la imagen. Intenta de nuevo, o guarda menos empleados a la vez.',
+    multiPartBody: (n) => `Hay demasiados empleados para una sola imagen, así que se dividió en ${n} hojas \u2014 una por parte.`,
+    employeeCodeLabel: 'Código de Empleado',
+    totalHoursLabel: 'HORAS TOTALES',
+    dayHeader: 'DÍA',
+    timeLoggedHeader: 'HORAS REGISTRADAS',
+    hoursHeader: 'HORAS',
+    weekTotalLabel: 'TOTAL SEMANAL',
+    notesForBossLabel: 'NOTAS',
+    generatedFooter: 'Generado',
+    weeklyTimeSheet: 'Hoja de Horas Semanal',
+    loading: 'Cargando...',
+    connError: 'No se pudo conectar. Revisa tu conexión a internet.',
+    setupTitle: 'Falta Configurar Supabase',
+    setupBody: 'Esta app guarda los datos en Supabase para funcionar como un reloj de horario real y compartido. Abre el archivo HTML, busca SUPABASE_URL y SUPABASE_ANON_KEY cerca del inicio del script, y pega los valores de tu proyecto. El SQL necesario para crear las tablas está en un comentario al inicio del archivo.',
+    masterTitle: 'Todos los Empleados',
+    masterSheetTitle: 'Resumen Semanal \u2014 Todos los Empleados',
+    saveAllBtn: 'Guardar Todas las Hojas',
+    employeeSingular: 'empleado',
+    employeePlural: 'empleados',
+    dayLabels: {mon:'Lun',tue:'Mar',wed:'Mié',thu:'Jue',fri:'Vie',sat:'Sáb',sun:'Dom'},
+
+    /* -- Boat Checklist -- */
+    boatSub: 'Lista de Botes',
+    boatNewBtn: '+ Nuevo Bote / Trabajo',
+    boatSearchPlaceholder: 'Buscar por bote, cliente o HIN...',
+    boatLoading: 'Cargando trabajos...',
+    boatLoadError: 'No se pudieron cargar los trabajos.',
+    boatEmptyNote: 'No se encontraron trabajos.<br>Toca "Nuevo Bote / Trabajo" arriba para agregar uno.',
+    boatUnnamed: 'Embarcación Sin Nombre',
+    boatUntitledVessel: 'Embarcación Sin Título',
+    boatNoCustomer: 'Sin nombre de cliente',
+    boatNoCustomerYet: 'Aún sin cliente',
+    boatQuoteLabel: 'Cotización',
+    statusLabel: 'Estado',
+    statusNeed: 'Necesario',
+    statusOrdered: 'Pedido',
+    statusReady: 'Listo',
+    secPhotos: 'Fotos',
+    secJobInfo: 'Información del Trabajo',
+    secVesselInfo: 'Información de la Embarcación',
+    secCustomerInfo: 'Información del Cliente',
+    secEngineInfo: 'Información del Motor',
+    secComplaint: 'Queja y Síntomas',
+    secDamage: 'Revisión de Daños / Inspección',
+    secSystems: 'Sistemas Revisados',
+    secWorkPerformed: 'Trabajo Realizado / Notas',
+    secParts: 'Partes y Materiales',
+    secRecommendations: 'Recomendaciones del Técnico',
+    fJobNumber: 'Orden de Trabajo #',
+    fDate: 'Fecha',
+    fTechnician: 'Técnico',
+    fVesselName: 'Nombre de la Embarcación',
+    fHullId: 'Número de Casco (HIN)',
+    fYear: 'Año',
+    fLength: 'Eslora',
+    fMakeModel: 'Marca / Modelo',
+    fRegistration: 'Número de Registro',
+    fPortOfRegistry: 'Puerto de Registro',
+    fLocation: 'Ubicación',
+    fCustomerName: 'Nombre del Cliente',
+    fPhone: 'Teléfono',
+    fEmail: 'Correo Electrónico',
+    fAddress: 'Dirección',
+    fCity: 'Ciudad',
+    fState: 'Estado',
+    fZip: 'Código Postal',
+    fEngineMake: 'Marca del Motor',
+    fEngineModel: 'Modelo del Motor',
+    fSerialNumber: 'Número de Serie',
+    fEngineHours: 'Horas del Motor',
+    fFuelType: 'Tipo de Combustible',
+    fuelGas: 'Gasolina',
+    fuelDiesel: 'Diésel',
+    fDriveType: 'Tipo de Propulsión',
+    driveOutboard: 'Fuera de Borda',
+    driveSterndrive: 'Sterndrive',
+    driveInboard: 'Inboard',
+    fNumEngines: '# de Motores',
+    fTotalHp: 'HP Total',
+    fComplaint: 'Queja / Solicitud del Cliente',
+    symptomsHeader: 'Síntomas Reportados',
+    fOtherSymptom: 'Otro Síntoma',
+    fOther: 'Otro',
+    fHoursLabor: 'Horas de Mano de Obra',
+    colQty: 'Cant',
+    colPartDesc: 'Parte / Descripción',
+    addPartBtn: '+ Agregar Parte / Material',
+    saveJobBtn: 'Guardar Trabajo',
+    savingBtn: 'Guardando...',
+    jobSavedToast: 'Trabajo guardado ✓',
+    jobDeletedToast: 'Trabajo eliminado',
+    deleteJobTitle: '¿Eliminar Trabajo?',
+    deleteJobBody: 'Esto eliminará permanentemente este trabajo y todos sus datos.',
+    saveFailedToast: 'Error al guardar: ',
+    deleteFailedToast: 'Error al eliminar: ',
+    maxPhotosToast: 'Máximo 3 fotos permitidas',
+    photoLoadError: 'No se pudo cargar la imagen',
+
+    /* -- Quote Builder / Public Quote -- */
+    quoteSub: 'Crear Cotización',
+    quoteLoading: 'Cargando cotización...',
+    quoteNotFound: 'No se pudo encontrar esta cotización.',
+    quoteSavedToast: 'Cotización guardada ✓',
+    quoteStatus_pending: 'Pendiente',
+    quoteStatus_approved: 'Aprobada',
+    quoteStatus_declined: 'Rechazada',
+    secCustomerVessel: 'Cliente y Embarcación',
+    fCustomerEmail: 'Correo del Cliente',
+    secScope: 'Alcance del Trabajo',
+    secLabor: 'Mano de Obra',
+    fLaborRate: 'Tarifa por Hora ($)',
+    fLaborHours: 'Horas de Mano de Obra',
+    colDesc: 'Descripción',
+    colPrice: 'Precio',
+    colTotal: 'Total',
+    secEquipmentFees: 'Cargos de Equipo / Patio',
+    fEquipmentFees: 'Cargos de Equipo / Patio ($)',
+    secTimeline: 'Cronograma',
+    fEstStart: 'Inicio Estimado',
+    fEstEnd: 'Fin Estimado',
+    secPaymentTerms: 'Términos de Pago',
+    fDeposit: 'Depósito ($)',
+    fPaymentSchedule: 'Calendario de Pagos',
+    fPaymentMethods: 'Métodos de Pago Aceptados',
+    paymentMethodsPlaceholder: 'Efectivo, cheque, tarjeta, ACH...',
+    fLateFee: 'Términos de Cargo por Retraso',
+    secExclusions: 'Exclusiones',
+    partsTotal: 'Total de Partes',
+    laborTotal: 'Total de Mano de Obra',
+    equipmentFeesLabel: 'Cargos de Equipo / Patio',
+    grandTotal: 'Total General',
+    shareQuoteTitle: 'Compartir Esta Cotización',
+    copyLinkBtn: 'Copiar Enlace',
+    emailQuoteBtn: 'Enviar Cotización',
+    linkCopiedToast: 'Enlace copiado ✓',
+    copyFailedToast: 'No se pudo copiar el enlace',
+    quoteEmailSubject: 'Cotización de Texas Gulf Marina',
+    quoteEmailBody: (name, link) => `Hola ${name || ''},\n\nPor favor revisa tu cotización de servicio de Texas Gulf Marina usando el siguiente enlace. Puedes aprobarla o rechazarla directamente desde la página.\n\n${link}\n\nGracias,\nTexas Gulf Marina`,
+    saveQuoteBtn: 'Guardar Cotización',
+    serviceQuoteTag: 'Cotización de Servicio',
+    pricingHeader: 'Precios',
+    hrsAbbrev: 'hrs',
+    termsHeader: 'Términos y Condiciones',
+    termsAgreeLabel: 'He leído y acepto los Términos y Condiciones anteriores',
+    approveQuoteBtn: 'Aprobar Cotización',
+    declineQuoteBtn: 'Rechazar Cotización',
+    quoteApprovedBanner: 'Cotización Aprobada',
+    quoteDeclinedBanner: 'Cotización Rechazada',
+    onDate: 'el',
+    scheduleLabel: 'Calendario',
+    acceptedMethodsLabel: 'Métodos Aceptados',
+    lateFeesLabel: 'Cargos por Retraso',
+    confirmApproveTitle: '¿Aprobar Cotización?',
+    confirmApproveBody: '¿Estás seguro de que deseas aprobar esta cotización?',
+    confirmDeclineTitle: '¿Rechazar Cotización?',
+    confirmDeclineBody: '¿Estás seguro de que deseas rechazar esta cotización?',
+    somethingWrongToast: 'Algo salió mal: ',
+
+    /* -- Orders -- */
+    orderSub: 'Pedidos de Partes',
+    orderNewBtn: '+ Crear Pedido',
+    orderSearchPlaceholder: 'Buscar por artículo, número de parte o bote/trabajo...',
+    orderLoading: 'Cargando pedidos...',
+    orderLoadError: 'No se pudieron cargar los pedidos.',
+    orderEmptyNote: 'No se encontraron pedidos.<br>Toca "Crear Pedido" arriba para agregar uno.',
+    orderUnnamed: 'Artículo Sin Nombre',
+    orderUntitledItem: 'Artículo Sin Título',
+    orderNoBoatJob: 'Sin bote/trabajo asignado',
+    qtyLabel: 'Cant',
+    secStatus: 'Estado',
+    secOrderDetails: 'Detalles del Pedido',
+    fItemName: 'Nombre del Artículo',
+    fLink: 'Enlace',
+    fPartNumber: 'Número de Parte',
+    fQuantity: 'Cantidad',
+    fBoatJobName: 'Nombre del Bote / Trabajo',
+    fDateNeeded: 'Fecha Necesaria',
+    secNote: 'Nota',
+    saveOrderBtn: 'Guardar Pedido',
+    orderSavedToast: 'Pedido guardado ✓',
+    orderDeletedToast: 'Pedido eliminado',
+    deleteOrderTitle: '¿Eliminar Pedido?',
+    deleteOrderBody: 'Esto eliminará permanentemente este pedido.',
+
+    /* -- Calendar -- */
+    calSub: 'Calendario de la Marina',
+    calLoading: 'Cargando calendario...',
+    calLoadError: 'No se pudieron cargar los eventos.',
+    calNoEvents: 'No hay eventos este día.',
+    calAddEventBtn: '+ Agregar Evento',
+    calNewEvent: 'Nuevo Evento',
+    calUntitledEvent: 'Evento Sin Título',
+    secEventDetails: 'Detalles del Evento',
+    fTitle: 'Título',
+    fNotes: 'Notas',
+    saveEventBtn: 'Guardar Evento',
+    eventSavedToast: 'Evento guardado ✓',
+    eventDeletedToast: 'Evento eliminado',
+    deleteEventTitle: '¿Eliminar Evento?',
+    deleteEventBody: 'Esto eliminará permanentemente este evento.',
+    pickDateToast: 'Por favor selecciona una fecha'
+  }
+};
+function t(key, ...args){
+  const val = STRINGS[state.lang][key];
+  return typeof val === 'function' ? val(...args) : val;
+}
+
+/* ===================== DATA MODEL ===================== */
+const ADMIN_CODE = '1081';
+const MASTER_CODE = '4521';
+const AVATAR_EMOJIS = ['🐠','🐟','🐡','🦑','🦀','🦞','🐬','🐳','⛵','🚤','🛥️','⚓'];
+function getAvatarEmoji(code){
+  let hash = 0;
+  for(let i=0; i<code.length; i++){
+    hash = (hash*31 + code.charCodeAt(i)) >>> 0;
+  }
+  return AVATAR_EMOJIS[hash % AVATAR_EMOJIS.length];
+}
+const DAY_KEYS = ['sun','mon','tue','wed','thu','fri','sat'];
+const PRESET_COLORS = ['#0077B6','#E5383B','#1FA98D','#00B4D8','#F4A261','#013A63','#9B5DE5','#2A9D8F'];
+
+function defaultEmployees(){
+  return [
+    {code:'9800', name:'Employee 1', color:'#0077B6'},
+    {code:'8745', name:'Employee 2', color:'#E5383B'},
+    {code:'0101', name:'Employee 3', color:'#1FA98D'}
+  ];
+}
+function defaultHoursObj(){
+  return {days:{mon:[],tue:[],wed:[],thu:[],fri:[],sat:[],sun:[]}, notes:'', active:null};
+}
+
+/* ===================== SUPABASE DATA LAYER ===================== */
+async function loadEmployees(){
+  const {data, error} = await sbClient.from('employees').select('*').order('created_at', {ascending:true});
+  if(error){ toast(t('connError'), true); return []; }
+  if(!data || data.length === 0){
+    const def = defaultEmployees();
+    const {error: insErr} = await sbClient.from('employees').insert(def);
+    if(insErr){ toast(t('connError'), true); return def; }
+    return def;
+  }
+  return data.map(d => ({code:d.code, name:d.name, color:d.color}));
+}
+async function createEmployee(emp){
+  const {error} = await sbClient.from('employees').insert(emp);
+  return !error;
+}
+async function deleteEmployeeRemote(code){
+  const {error} = await sbClient.from('employees').delete().eq('code', code);
+  return !error;
+}
+async function loadHours(code, weekStart){
+  const {data, error} = await sbClient.from('hours').select('*').eq('employee_code', code).eq('week_start', weekStart).maybeSingle();
+  if(error || !data){
+    return defaultHoursObj();
+  }
+  const days = data.days || defaultHoursObj().days;
+  DAY_KEYS.forEach(k => { if(!days[k]) days[k] = []; });
+  return {days, notes: data.notes || '', active: data.active || null};
+}
+async function saveHours(code, weekStart, obj){
+  const {error} = await sbClient.from('hours').upsert({
+    employee_code: code,
+    week_start: weekStart,
+    days: obj.days,
+    notes: obj.notes,
+    active: obj.active,
+    updated_at: new Date().toISOString()
+  }, {onConflict: 'employee_code,week_start'});
+  if(error){ toast(t('connError'), true); }
+}
+
+const RETENTION_WEEKS = 6;
+async function runRetentionCleanup(){
+  if(!SUPABASE_CONFIGURED || !sbClient) return;
+  try{
+    const currentWeekStart = getWeekStartDate();
+    const cutoff = new Date(currentWeekStart);
+    cutoff.setDate(cutoff.getDate() - (RETENTION_WEEKS-1)*7);
+    await sbClient.from('hours').delete().lt('week_start', fmtISODate(cutoff));
+  }catch(e){
+    // non-critical background cleanup — fail silently
+  }
+}
+
+/* ===================== DATE HELPERS ===================== */
+function getWeekStartDate(d=new Date()){
+  // Week runs Sunday through Saturday
+  const date = new Date(d);
+  const day = date.getDay(); // 0=Sun..6=Sat
+  date.setDate(date.getDate() - day);
+  date.setHours(0,0,0,0);
+  return date;
+}
+function fmtISODate(d){
+  const y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,'0'), day=String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${day}`;
+}
+function getDayKeyForDate(d=new Date()){
+  return DAY_KEYS[d.getDay()];
+}
+function fmtTimeShort(iso){
+  const d = new Date(iso);
+  let h = d.getHours(); const m = d.getMinutes();
+  const ampm = h>=12?'pm':'am';
+  h = h%12; if(h===0) h=12;
+  return `${h}:${String(m).padStart(2,'0')}${ampm}`;
+}
+function fmtDateReadable(d){
+  const locale = state.lang === 'es' ? 'es-MX' : 'en-US';
+  return d.toLocaleDateString(locale, {month:'short', day:'numeric'});
+}
+function segHours(seg){ return (new Date(seg.endISO) - new Date(seg.startISO))/3600000; }
+function dayTotal(hoursObj, key){
+  return hoursObj.days[key].reduce((s,seg)=>s+segHours(seg),0);
+}
+function weekTotal(hoursObj){
+  let tt = 0;
+  DAY_KEYS.forEach(k=> tt += dayTotal(hoursObj, k));
+  if(hoursObj.active){ tt += (Date.now() - new Date(hoursObj.active.startISO))/3600000; }
+  return tt;
+}
+function fmtHours(h){
+  if(h<=0) return '0:00';
+  const totalMin = Math.round(h*60);
+  const hh = Math.floor(totalMin/60), mm = totalMin%60;
+  return `${hh}:${String(mm).padStart(2,'0')}`;
+}
+
+/* ===================== APP STATE ===================== */
+const app = document.getElementById('app');
+let state = {
+  view: 'gate',
+  lang: 'en',
+  session: null,
+  codeBuffer: '',
+  codeError: '',
+  employees: [],
+  currentEmployee: null,
+  hoursObj: null,
+  weekStartDate: getWeekStartDate(),
+  timerHandle: null,
+  masterData: [],
+  editHours: null,
+  historyData: null
+};
+
+function toast(msg, isErr){
+  const el = document.createElement('div');
+  el.className = 'toast' + (isErr ? ' err' : '');
+  el.textContent = msg;
+  document.body.appendChild(el);
+  requestAnimationFrame(()=> el.classList.add('show'));
+  setTimeout(()=>{ el.classList.remove('show'); setTimeout(()=>el.remove(),300); }, 2400);
+}
+
+function stopTimer(){
+  if(state.timerHandle){ clearInterval(state.timerHandle); state.timerHandle = null; }
+}
+function resetScroll(){
+  window.scrollTo(0,0);
+  document.documentElement.scrollTop = 0;
+  document.body.scrollTop = 0;
+}
+
+function rerender(){
+  if(state.view === 'gate') renderGate();
+  else if(state.view === 'home') renderHome();
+  else if(state.view === 'create') renderCreateEmployee();
+  else if(state.view === 'clock') renderClockPage();
+  else if(state.view === 'master') renderMasterPage();
+  else if(state.view === 'editHours') renderEditHoursPage();
+  else if(state.view === 'history') renderHistoryPage();
+  else if(state.view === 'boatHome') boatOpenChecklist();
+  else if(state.view === 'boatForm') boatRenderForm();
+  else if(state.view === 'quoteBuilder') quoteRenderBuilder(boatCurrentBoat);
+  else if(state.view === 'orderHome') orderOpenList();
+  else if(state.view === 'orderForm') orderRenderForm();
+  else if(state.view === 'calHome') calRenderView();
+  else if(state.view === 'calEventForm') calRenderEventForm();
+  else renderHome();
+}
+
+function toggleLang(){
+  state.lang = state.lang === 'en' ? 'es' : 'en';
+  rerender();
+}
+
+/* ===================== SHARED HEADER ===================== */
+function headerHtml({showBack=false, subtitle=null} = {}){
+  return `
+    <header class="appbar">
+      <div class="top-row">
+        ${showBack ? `<div class="backbtn" id="back-btn">&#8592;</div>` : `<div class="spacer34"></div>`}
+        <div class="brand"><span class="anchor">&#9875;</span> Marina Manager</div>
+        <div class="lang-pill" id="lang-toggle">&#127760; ${state.lang === 'en' ? 'ES' : 'EN'}</div>
+      </div>
+      <div class="sub">${subtitle || t('marinaName')}</div>
+    </header>
+  `;
+}
+function bindHeader(){
+  /* no-op: header clicks are handled by a single delegated listener set up once at init,
+     so they keep working no matter how many times the page re-renders itself. */
+}
+
+function renderLoadingInto(main){
+  main.innerHTML = `<div class="loading-wrap"><div class="spinner"></div><div>${t('loading')}</div></div>`;
+}
+
+/* ===================== RENDER: HOME DASHBOARD ===================== */
+function renderHome(){
+  stopTimer();
+  resetScroll();
+  state.view = 'home';
+
+  if(!SUPABASE_CONFIGURED){
+    app.innerHTML = `
+      ${headerHtml()}
+      <main>
+        <div class="setup-card">
+          <h2>${t('setupTitle')}</h2>
+          <p>${t('setupBody')}</p>
+          <code>const SUPABASE_URL = 'https://YOUR-PROJECT.supabase.co';<br>const SUPABASE_ANON_KEY = 'YOUR-ANON-KEY';</code>
+        </div>
+      </main>
+    `;
+    bindHeader();
+    return;
+  }
+
+  if(!state.session){ renderGate(); return; }
+
+  const who = state.session.type === 'employee' ? state.session.employee.name
+    : state.session.type === 'admin' ? t('adminBadge')
+    : t('masterBadge');
+
+  app.innerHTML = `
+    ${headerHtml()}
+    <main>
+      <div class="home-title">
+        <h1>${t('homeTitle')}</h1>
+        <p>${t('homeSub')}</p>
+      </div>
+      <div class="wave-divider">
+        <svg viewBox="0 0 220 14" xmlns="http://www.w3.org/2000/svg">
+          <path d="M0,7 C18,0 37,14 55,7 C73,0 92,14 110,7 C128,0 147,14 165,7 C183,0 202,14 220,7" fill="none" stroke="#00B4D8" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="icon-grid">
+        <div class="icon-tile clock" id="tile-clock">
+          <span class="emoji">&#9200;</span>
+          <span class="label">${t('tileClock')}</span>
+        </div>
+        <div class="icon-tile" id="tile-schedule">
+          <span class="emoji">&#128197;</span>
+          <span class="label">${t('tileSchedule')}</span>
+        </div>
+        <div class="icon-tile" id="tile-boats">
+          <span class="emoji">&#128674;</span>
+          <span class="label">${t('tileBoats')}</span>
+        </div>
+        <div class="icon-tile" id="tile-reports">
+          <span class="emoji">&#128203;</span>
+          <span class="label">${t('tileReports')}</span>
+        </div>
+      </div>
+      <p class="signed-in-note">${t('signedInAs')} <b>${escapeHtml(who)}</b> &middot; <span id="switch-user-link">${t('switchUser')}</span></p>
+    </main>
+  `;
+  bindHeader();
+  document.getElementById('tile-clock').onclick = ()=> openTimeClockForSession();
+  document.getElementById('tile-schedule').onclick = ()=> calOpenHome();
+  document.getElementById('tile-boats').onclick = ()=> boatOpenChecklist();
+  document.getElementById('tile-reports').onclick = ()=> orderOpenList();
+  document.getElementById('switch-user-link').onclick = logOutToGate;
+}
+
+function openTimeClockForSession(){
+  const s = state.session;
+  if(!s) { renderGate(); return; }
+  if(s.type === 'employee') openClockPage(s.employee);
+  else if(s.type === 'admin') { state.view = 'create'; renderCreateEmployee(); }
+  else if(s.type === 'master') openMasterPage();
+}
+
+function logOutToGate(){
+  state.session = null;
+  state.codeBuffer = '';
+  state.codeError = '';
+  renderGate();
+}
+
+/* ===================== RENDER: GATE (single app-wide login) ===================== */
+function renderGate(){
+  stopTimer();
+  resetScroll();
+  state.view = 'gate';
+  const dots = [0,1,2,3].map(i => `<span class="${i < state.codeBuffer.length ? 'filled':''}"></span>`).join('');
+  app.innerHTML = `
+    ${headerHtml()}
+    <main>
+      <div class="code-wrap">
+        <h2>${t('gateTitle')}</h2>
+        <div class="hint">${t('gateHint')}</div>
+        <div class="code-dots">${dots}</div>
+        <div class="code-error">${state.codeError}</div>
+        <div class="keypad" id="keypad">
+          ${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-key="${n}">${n}</button>`).join('')}
+          <button class="wide" data-key="clear">${t('keypadClear')}</button>
+          <button data-key="0">0</button>
+          <button class="wide" data-key="back">&#9003;</button>
+        </div>
+      </div>
+    </main>
+  `;
+  bindHeader();
+  document.getElementById('keypad').addEventListener('click', (e)=>{
+    const btn = e.target.closest('button');
+    if(!btn) return;
+    const key = btn.getAttribute('data-key');
+    if(key === 'clear'){ state.codeBuffer=''; state.codeError=''; renderGate(); return; }
+    if(key === 'back'){ state.codeBuffer = state.codeBuffer.slice(0,-1); state.codeError=''; renderGate(); return; }
+    if(state.codeBuffer.length >= 4) return;
+    state.codeBuffer += key;
+    if(state.codeBuffer.length === 4){
+      renderGate();
+      setTimeout(()=> submitGateCode(), 150);
+    } else {
+      renderGate();
+    }
+  });
+}
+
+async function submitGateCode(){
+  const code = state.codeBuffer;
+  if(code === ADMIN_CODE){
+    state.session = {type:'admin', code};
+    state.codeBuffer=''; state.codeError='';
+    renderHome();
+    return;
+  }
+  if(code === MASTER_CODE){
+    state.session = {type:'master', code};
+    state.codeBuffer=''; state.codeError='';
+    renderHome();
+    return;
+  }
+  const mainEl = document.querySelector('main');
+  if(mainEl) renderLoadingInto(mainEl);
+  const employees = await loadEmployees();
+  state.employees = employees;
+  const match = employees.find(e => e.code === code);
+  if(match){
+    state.session = {type:'employee', code, employee: match};
+    state.codeBuffer=''; state.codeError='';
+    renderHome();
+  } else {
+    state.codeError = t('codeErrorInvalid');
+    state.codeBuffer = '';
+    renderGate();
+  }
+}
+
+/* ===================== RENDER: CREATE EMPLOYEE ===================== */
+let newEmpColor = PRESET_COLORS[0];
+
+async function renderCreateEmployee(){
+  stopTimer();
+  resetScroll();
+  app.innerHTML = `
+    ${headerHtml({showBack:true})}
+    <main id="create-main"></main>
+  `;
+  bindHeader(renderHome);
+  const main = document.getElementById('create-main');
+  renderLoadingInto(main);
+
+  const employees = await loadEmployees();
+  state.employees = employees;
+
+  main.innerHTML = `
+    <div class="form-card">
+      <h2>${t('createTitle')}</h2>
+      <div class="field">
+        <label>${t('fieldName')}</label>
+        <input type="text" id="emp-name" placeholder="${t('namePlaceholder')}" maxlength="40">
+      </div>
+      <div class="field">
+        <label>${t('fieldColor')}</label>
+        <div class="color-row" id="color-row">
+          ${PRESET_COLORS.map(c=>`<div class="swatch ${c===newEmpColor?'selected':''}" data-color="${c}" style="background:${c}"></div>`).join('')}
+        </div>
+      </div>
+      <div class="field">
+        <label>${t('fieldCode')}</label>
+        <input type="tel" inputmode="numeric" id="emp-code" placeholder="${t('codePlaceholder')}" maxlength="4">
+      </div>
+      <div class="form-error" id="form-error"></div>
+      <button class="btn btn-primary" id="create-btn">${t('createBtn')}</button>
+    </div>
+
+    <div class="emp-list">
+      <h3>${t('empListHeader')}</h3>
+      <div id="emp-rows"></div>
+    </div>
+  `;
+
+  document.getElementById('color-row').addEventListener('click', (e)=>{
+    const sw = e.target.closest('.swatch');
+    if(!sw) return;
+    newEmpColor = sw.getAttribute('data-color');
+    document.querySelectorAll('#color-row .swatch').forEach(s=>s.classList.remove('selected'));
+    sw.classList.add('selected');
+  });
+
+  const nameInput = document.getElementById('emp-name');
+  const codeInput = document.getElementById('emp-code');
+  codeInput.addEventListener('input', ()=>{
+    codeInput.value = codeInput.value.replace(/\D/g,'').slice(0,4);
+  });
+  const submit = async ()=>{
+    const name = nameInput.value.trim();
+    const code = codeInput.value.trim();
+    const errEl = document.getElementById('form-error');
+    if(!name){ errEl.textContent = t('errNoName'); return; }
+    if(code.length !== 4){ errEl.textContent = t('errCodeLen'); return; }
+    if(code === ADMIN_CODE || state.employees.some(e=>e.code===code)){
+      errEl.textContent = t('errCodeUsed'); return;
+    }
+    errEl.textContent = '';
+    const createBtn = document.getElementById('create-btn');
+    createBtn.disabled = true;
+    const ok = await createEmployee({code, name, color: newEmpColor});
+    createBtn.disabled = false;
+    if(!ok){ errEl.textContent = t('connError'); return; }
+    toast(t('employeeCreatedToast'));
+    newEmpColor = PRESET_COLORS[0];
+    renderCreateEmployee();
+  };
+  document.getElementById('create-btn').onclick = submit;
+  [nameInput, codeInput].forEach(inp=>{
+    inp.addEventListener('keydown', (e)=>{ if(e.key==='Enter') submit(); });
+  });
+
+  renderEmpRows();
+}
+
+function renderEmpRows(){
+  const wrap = document.getElementById('emp-rows');
+  if(!wrap) return;
+  if(state.employees.length === 0){
+    wrap.innerHTML = `<p style="font-size:13px;color:var(--muted);">${t('noEmployees')}</p>`;
+    return;
+  }
+  wrap.innerHTML = state.employees.map(e => `
+    <div class="emp-row" data-code="${e.code}">
+      <div class="dot" style="background:${e.color}"></div>
+      <div class="nm">${escapeHtml(e.name)}</div>
+      <div class="cd">${e.code}</div>
+      <button class="emp-history-btn" data-code="${e.code}">${t('historyBtn')}</button>
+      <button class="emp-edit-btn" data-code="${e.code}">${t('editHoursBtn')}</button>
+      <button class="emp-del-btn" data-code="${e.code}">${t('removeLabel')}</button>
+    </div>
+  `).join('');
+  wrap.querySelectorAll('.emp-history-btn').forEach(btn=>{
+    btn.onclick = ()=> openHistoryPage(btn.getAttribute('data-code'));
+  });
+  wrap.querySelectorAll('.emp-edit-btn').forEach(btn=>{
+    btn.onclick = ()=> openEditHoursPage(btn.getAttribute('data-code'));
+  });
+  wrap.querySelectorAll('.emp-del-btn').forEach(btn=>{
+    btn.onclick = ()=> confirmDeleteEmployee(btn.getAttribute('data-code'));
+  });
+}
+
+function escapeHtml(s){
+  return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function confirmDeleteEmployee(code){
+  const emp = state.employees.find(e=>e.code===code);
+  if(!emp) return;
+  showModal(`
+    <h3>${t('confirmRemoveTitle')}</h3>
+    <div class="confirm-text">${t('confirmRemove', escapeHtml(emp.name), emp.code)}</div>
+    <div class="modal-row">
+      <button class="btn btn-cancel" id="modal-cancel">${t('cancel')}</button>
+      <button class="btn btn-danger" id="modal-confirm">${t('remove')}</button>
+    </div>
+  `);
+  document.getElementById('modal-cancel').onclick = closeModal;
+  document.getElementById('modal-confirm').onclick = async ()=>{
+    const ok = await deleteEmployeeRemote(code);
+    if(!ok){ toast(t('connError'), true); closeModal(); return; }
+    state.employees = state.employees.filter(e=>e.code!==code);
+    closeModal();
+    toast(t('employeeRemovedToast'));
+    renderEmpRows();
+  };
+}
+
+/* ===================== MODAL HELPERS ===================== */
+function showModal(innerHtml){
+  closeModal();
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.id = 'modal-overlay';
+  overlay.innerHTML = `<div class="modal-card">${innerHtml}</div>`;
+  overlay.addEventListener('click', (e)=>{ if(e.target === overlay) closeModal(); });
+  document.body.appendChild(overlay);
+}
+function closeModal(){
+  const el = document.getElementById('modal-overlay');
+  if(el) el.remove();
+}
+
+/* ===================== ADMIN: EDIT HOURS (code 1081) ===================== */
+function toHHMM(iso){
+  const d = new Date(iso);
+  return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+}
+function buildISOForDay(weekStart, dayIndex, hhmm){
+  const parts = hhmm.split(':');
+  const hh = parseInt(parts[0],10) || 0, mm = parseInt(parts[1],10) || 0;
+  const d = new Date(weekStart);
+  d.setDate(d.getDate() + dayIndex);
+  d.setHours(hh, mm, 0, 0);
+  return d.toISOString();
+}
+
+async function openEditHoursPage(code){
+  const emp = state.employees.find(e => e.code === code);
+  if(!emp) return;
+  state.view = 'editHours';
+  resetScroll();
+  app.innerHTML = `${headerHtml({showBack:true})}<main id="edit-hours-main"></main><div class="bottom-bar"></div>`;
+  const main = document.getElementById('edit-hours-main');
+  renderLoadingInto(main);
+
+  const weekStart = getWeekStartDate();
+  const hoursObj = await loadHours(code, fmtISODate(weekStart));
+  state.editHours = {emp, hoursObj, weekStart};
+  renderEditHoursPage();
+}
+
+function renderEditHoursPage(){
+  stopTimer();
+  resetScroll();
+  const {emp, hoursObj, weekStart} = state.editHours;
+  const labels = STRINGS[state.lang].dayLabels;
+  const weekEnd = new Date(weekStart); weekEnd.setDate(weekEnd.getDate()+6);
+  const weekRange = `${fmtDateReadable(weekStart)} &ndash; ${fmtDateReadable(weekEnd)}`;
+
+  app.innerHTML = `
+    ${headerHtml({showBack:true})}
+    <main>
+      <div class="clock-header" style="margin-bottom:6px;">
+        <div class="badge-dot" style="background:${emp.color}">${getAvatarEmoji(emp.code)}</div>
+        <div class="name">${escapeHtml(emp.name)}</div>
+        <div class="weektotal">${t('weekOf')} ${weekRange}<br><b>${fmtHours(weekTotal(hoursObj))}</b> ${t('hrsThisWeek')}</div>
+      </div>
+      <div id="edit-active-slot"></div>
+      <div id="edit-days-list"></div>
+    </main>
+    <div class="bottom-bar">
+      <div class="bottom-bar-inner">
+        <button class="bnotes" id="edit-cancel-btn">${t('cancelEdit')}</button>
+        <button class="bsave" id="edit-save-btn">${t('saveChangesBtn')}</button>
+      </div>
+    </div>
+  `;
+
+  const activeSlot = document.getElementById('edit-active-slot');
+  if(hoursObj.active){
+    activeSlot.innerHTML = `
+      <div class="edit-active-note">
+        <span>${t('activeSessionNote', fmtTimeShort(hoursObj.active.startISO))}</span>
+        <button id="force-clockout-btn">${t('forceClockOutBtn')}</button>
+      </div>
+    `;
+    document.getElementById('force-clockout-btn').onclick = handleForceClockOut;
+  }
+
+  const daysWrap = document.getElementById('edit-days-list');
+  daysWrap.innerHTML = DAY_KEYS.map((day, idx)=>{
+    const dayDate = new Date(weekStart); dayDate.setDate(dayDate.getDate()+idx);
+    const segs = hoursObj.days[day];
+    const rows = segs.length === 0
+      ? `<div class="edit-day-empty">${t('noEntriesDay')}</div>`
+      : segs.map((seg, i)=>`
+          <div class="edit-seg-row" data-day="${day}" data-idx="${i}">
+            <input type="time" class="seg-start" value="${toHHMM(seg.startISO)}">
+            <span class="seg-sep">&ndash;</span>
+            <input type="time" class="seg-end" value="${toHHMM(seg.endISO)}">
+            <button class="seg-del" data-day="${day}" data-idx="${i}">&times;</button>
+          </div>
+        `).join('');
+    return `
+      <div class="edit-day-card">
+        <div class="edit-day-header">
+          <div><span class="day-name">${labels[day]}</span><span class="day-date">${fmtDateReadable(dayDate)}</span></div>
+          <button class="add-seg-btn" data-day="${day}">${t('addTimeBtn')}</button>
+        </div>
+        ${rows}
+      </div>
+    `;
+  }).join('');
+
+  daysWrap.querySelectorAll('.add-seg-btn').forEach(btn=>{
+    btn.onclick = ()=> handleAddSegment(btn.getAttribute('data-day'));
+  });
+  daysWrap.querySelectorAll('.seg-del').forEach(btn=>{
+    btn.onclick = ()=> handleDeleteSegment(btn.getAttribute('data-day'), parseInt(btn.getAttribute('data-idx'),10));
+  });
+
+  document.getElementById('edit-cancel-btn').onclick = ()=>{
+    state.editHours = null;
+    renderCreateEmployee();
+  };
+  document.getElementById('edit-save-btn').onclick = handleSaveHoursEdit;
+}
+
+function syncEditHoursFromDom(){
+  const {hoursObj, weekStart} = state.editHours;
+  DAY_KEYS.forEach((day, dayIdx)=>{
+    document.querySelectorAll(`.edit-seg-row[data-day="${day}"]`).forEach(row=>{
+      const idx = parseInt(row.getAttribute('data-idx'), 10);
+      const startVal = row.querySelector('.seg-start').value;
+      const endVal = row.querySelector('.seg-end').value;
+      const seg = hoursObj.days[day][idx];
+      if(seg && startVal && endVal){
+        seg.startISO = buildISOForDay(weekStart, dayIdx, startVal);
+        seg.endISO = buildISOForDay(weekStart, dayIdx, endVal);
+      }
+    });
+  });
+}
+
+function handleAddSegment(day){
+  syncEditHoursFromDom();
+  const {hoursObj, weekStart} = state.editHours;
+  const dayIdx = DAY_KEYS.indexOf(day);
+  hoursObj.days[day].push({
+    startISO: buildISOForDay(weekStart, dayIdx, '09:00'),
+    endISO: buildISOForDay(weekStart, dayIdx, '17:00')
+  });
+  renderEditHoursPage();
+}
+
+function handleDeleteSegment(day, idx){
+  syncEditHoursFromDom();
+  const {hoursObj} = state.editHours;
+  hoursObj.days[day].splice(idx, 1);
+  renderEditHoursPage();
+}
+
+async function handleForceClockOut(){
+  const {emp, hoursObj, weekStart} = state.editHours;
+  if(!hoursObj.active) return;
+  syncEditHoursFromDom();
+  const nowISO = new Date().toISOString();
+  hoursObj.days[hoursObj.active.day].push({startISO: hoursObj.active.startISO, endISO: nowISO});
+  hoursObj.active = null;
+  await saveHours(emp.code, fmtISODate(weekStart), hoursObj);
+  toast(t('hoursUpdatedToast'));
+  renderEditHoursPage();
+}
+
+async function handleSaveHoursEdit(){
+  syncEditHoursFromDom();
+  const {emp, hoursObj, weekStart} = state.editHours;
+  let hasInvalid = false;
+  DAY_KEYS.forEach(day=>{
+    hoursObj.days[day].forEach(seg=>{
+      if(new Date(seg.endISO) <= new Date(seg.startISO)) hasInvalid = true;
+    });
+  });
+  if(hasInvalid){
+    toast(t('invalidTimeError'), true);
+    return;
+  }
+  const btn = document.getElementById('edit-save-btn');
+  if(btn) btn.disabled = true;
+  await saveHours(emp.code, fmtISODate(weekStart), hoursObj);
+  if(btn) btn.disabled = false;
+  toast(t('hoursUpdatedToast'));
+  state.editHours = null;
+  renderCreateEmployee();
+}
+
+/* ===================== PAYROLL HISTORY (6 weeks, admin/master) ===================== */
+function dayListHtml(hoursObj, labels){
+  return DAY_KEYS.map((k)=>{
+    const segs = hoursObj.days[k];
+    let segStr;
+    if(segs.length === 0 && !(hoursObj.active && hoursObj.active.day===k)){
+      segStr = `<span class="none">${t('noHours')}</span>`;
+    } else {
+      const parts = segs.map(s => `${fmtTimeShort(s.startISO)}&ndash;${fmtTimeShort(s.endISO)}`);
+      if(hoursObj.active && hoursObj.active.day === k){
+        parts.push(`${fmtTimeShort(hoursObj.active.startISO)}&ndash;${state.lang==='en'?'now':'ahora'}`);
+      }
+      segStr = parts.join(', ');
+    }
+    let tt = dayTotal(hoursObj, k);
+    if(hoursObj.active && hoursObj.active.day === k){
+      tt += (Date.now() - new Date(hoursObj.active.startISO))/3600000;
+    }
+    return `<div class="day-row" data-day="${k}">
+      <div class="dlabel">${labels[k]}</div>
+      <div class="dsegs">${segStr}</div>
+      <div class="dtotal">${fmtHours(tt)}</div>
+    </div>`;
+  }).join('');
+}
+
+function weekCardHtml(weekStart, hoursObj, labels, idx){
+  const weekEnd = new Date(weekStart); weekEnd.setDate(weekEnd.getDate()+6);
+  const weekRange = `${fmtDateReadable(weekStart)} &ndash; ${fmtDateReadable(weekEnd)}`;
+  const total = weekTotal(hoursObj);
+  const notesHtml = hoursObj.notes && hoursObj.notes.trim()
+    ? escapeHtml(hoursObj.notes).replace(/\n/g,'<br>')
+    : `<span class="empty">${t('noNotes')}</span>`;
+  return `
+    <div class="week-card history-week-card">
+      <h3><span>${t('weekOf')} ${weekRange}</span><span>${fmtHours(total)}</span></h3>
+      ${dayListHtml(hoursObj, labels)}
+      <div class="history-notes">${notesHtml}</div>
+      <button class="history-save-btn" data-idx="${idx}">${t('saveBtn')}</button>
+    </div>
+  `;
+}
+
+async function openHistoryPage(code){
+  const emp = state.employees.find(e => e.code === code);
+  if(!emp) return;
+  state.view = 'history';
+  resetScroll();
+  app.innerHTML = `${headerHtml({showBack:true})}<main id="history-main"></main>`;
+  const main = document.getElementById('history-main');
+  renderLoadingInto(main);
+
+  await runRetentionCleanup();
+
+  const currentWeekStart = getWeekStartDate();
+  const weeks = [];
+  for(let i=0; i<RETENTION_WEEKS; i++){
+    const ws = new Date(currentWeekStart);
+    ws.setDate(ws.getDate() - i*7);
+    const hoursObj = await loadHours(code, fmtISODate(ws));
+    weeks.push({weekStart: ws, hoursObj});
+  }
+  state.historyData = {emp, weeks};
+  renderHistoryPage();
+}
+
+function renderHistoryPage(){
+  stopTimer();
+  resetScroll();
+  const {emp, weeks} = state.historyData;
+  const labels = STRINGS[state.lang].dayLabels;
+
+  app.innerHTML = `
+    ${headerHtml({showBack:true})}
+    <main>
+      <div class="home-title" style="margin-bottom:6px;">
+        <h1>${escapeHtml(emp.name)}</h1>
+        <p>${t('payrollHistoryTitle')}</p>
+      </div>
+      <div id="history-weeks"></div>
+    </main>
+  `;
+
+  const wrap = document.getElementById('history-weeks');
+  wrap.innerHTML = weeks.map((w, idx)=> weekCardHtml(w.weekStart, w.hoursObj, labels, idx)).join('');
+
+  wrap.querySelectorAll('.history-save-btn').forEach(btn=>{
+    btn.onclick = ()=> handleSaveHistoryWeek(parseInt(btn.getAttribute('data-idx'),10));
+  });
+}
+
+function handleSaveHistoryWeek(idx){
+  const {emp, weeks} = state.historyData;
+  const {weekStart, hoursObj} = weeks[idx];
+  const {canvas} = buildSheetCanvas(emp, hoursObj, weekStart);
+  canvas.toBlob(function(blob){
+    if(!blob){ toast(t('sheetGenError'), true); return; }
+    const safeName = emp.name.replace(/[^a-z0-9]+/gi,'_');
+    const filename = `${safeName}_week_${fmtISODate(weekStart)}.png`;
+    openSaveOptions(blob, filename);
+  }, 'image/png');
+}
+
+/* ===================== CLOCK PAGE ===================== */
+async function openClockPage(employee){
+  state.currentEmployee = employee;
+  state.weekStartDate = getWeekStartDate();
+  state.view = 'clock';
+  resetScroll();
+
+  app.innerHTML = `${headerHtml({showBack:true})}<main id="clock-main"></main><div class="bottom-bar"></div>`;
+  bindHeader(renderHome);
+  const main = document.getElementById('clock-main');
+  renderLoadingInto(main);
+
+  state.hoursObj = await loadHours(employee.code, fmtISODate(state.weekStartDate));
+  renderClockPage();
+}
+
+function initials(name){
+  return name.trim().split(/\s+/).map(p=>p[0]).slice(0,2).join('').toUpperCase();
+}
+
+function renderClockPage(){
+  stopTimer();
+  resetScroll();
+  const emp = state.currentEmployee;
+  const hoursObj = state.hoursObj;
+  const isActive = !!hoursObj.active;
+  const todayKey = getDayKeyForDate();
+  const weekEnd = new Date(state.weekStartDate); weekEnd.setDate(weekEnd.getDate()+6);
+  const weekRange = `${fmtDateReadable(state.weekStartDate)} &ndash; ${fmtDateReadable(weekEnd)}`;
+
+  app.innerHTML = `
+    ${headerHtml({showBack:true})}
+    <main>
+      <div class="clock-header">
+        <div class="badge-dot" style="background:${emp.color}">${getAvatarEmoji(emp.code)}</div>
+        <div class="name">${escapeHtml(emp.name)}</div>
+        <div class="weektotal">${t('weekOf')} ${weekRange}<br><b id="week-total-num">${fmtHours(weekTotal(hoursObj))}</b> ${t('hrsThisWeek')}</div>
+      </div>
+
+      <div class="status-pill ${isActive?'on':''}" id="status-pill">
+        ${isActive ? t('clockedIn') : t('clockedOut')}
+      </div>
+      <button class="toggle-btn ${isActive?'stop':'start'}" id="toggle-btn">
+        ${isActive ? t('stopWork') : t('startWork')}
+      </button>
+
+      <div class="week-card">
+        <h3><span>${t('thisWeek')}</span><span>${STRINGS[state.lang].dayLabels[todayKey]} ${t('today')}</span></h3>
+        <div id="days-list"></div>
+      </div>
+
+      <div class="notes-card">
+        <h3>${t('notesHeader')}</h3>
+        <div class="txt ${hoursObj.notes ? '' : 'empty'}" id="notes-display">${hoursObj.notes ? escapeHtml(hoursObj.notes).replace(/\n/g,'<br>') : t('noNotes')}</div>
+      </div>
+    </main>
+    <div class="bottom-bar">
+      <div class="bottom-bar-inner">
+        <button class="bnotes" id="notes-btn">${t('notesBtn')}</button>
+        <button class="bsave" id="save-btn">${t('saveBtn')}</button>
+      </div>
+    </div>
+  `;
+  bindHeader(renderHome);
+  document.getElementById('toggle-btn').onclick = handleToggle;
+  document.getElementById('notes-btn').onclick = openNotesModal;
+  document.getElementById('save-btn').onclick = handleSaveSheet;
+
+  renderDaysList();
+
+  if(isActive){
+    state.timerHandle = setInterval(()=>{
+      const totalEl = document.getElementById('week-total-num');
+      if(totalEl) totalEl.textContent = fmtHours(weekTotal(state.hoursObj));
+      const todayTotalEl = document.querySelector(`.day-row[data-day="${todayKey}"] .dtotal`);
+      if(todayTotalEl){
+        let tt = dayTotal(state.hoursObj, todayKey);
+        if(state.hoursObj.active && state.hoursObj.active.day === todayKey){
+          tt += (Date.now() - new Date(state.hoursObj.active.startISO))/3600000;
+        }
+        todayTotalEl.textContent = fmtHours(tt);
+      }
+    }, 1000);
+  }
+}
+
+function renderDaysList(){
+  const wrap = document.getElementById('days-list');
+  if(!wrap) return;
+  const hoursObj = state.hoursObj;
+  const todayKey = getDayKeyForDate();
+  const labels = STRINGS[state.lang].dayLabels;
+  wrap.innerHTML = DAY_KEYS.map(k=>{
+    const segs = hoursObj.days[k];
+    let segStr;
+    if(segs.length === 0 && !(hoursObj.active && hoursObj.active.day===k)){
+      segStr = `<span class="none">${t('noHours')}</span>`;
+    } else {
+      const parts = segs.map(s => `${fmtTimeShort(s.startISO)}&ndash;${fmtTimeShort(s.endISO)}`);
+      if(hoursObj.active && hoursObj.active.day === k){
+        parts.push(`${fmtTimeShort(hoursObj.active.startISO)}&ndash;${t('today')==='Today'?'now':'ahora'}`);
+      }
+      segStr = parts.join(', ');
+    }
+    let tt = dayTotal(hoursObj, k);
+    if(hoursObj.active && hoursObj.active.day === k){
+      tt += (Date.now() - new Date(hoursObj.active.startISO))/3600000;
+    }
+    return `<div class="day-row ${k===todayKey?'today':''}" data-day="${k}">
+      <div class="dlabel">${labels[k]}</div>
+      <div class="dsegs">${segStr}</div>
+      <div class="dtotal">${fmtHours(tt)}</div>
+    </div>`;
+  }).join('');
+}
+
+async function handleToggle(){
+  const emp = state.currentEmployee;
+  const hoursObj = state.hoursObj;
+  const nowISO = new Date().toISOString();
+  const btn = document.getElementById('toggle-btn');
+  if(btn) btn.disabled = true;
+  if(hoursObj.active){
+    const seg = {startISO: hoursObj.active.startISO, endISO: nowISO};
+    const day = hoursObj.active.day;
+    hoursObj.days[day].push(seg);
+    hoursObj.active = null;
+  } else {
+    hoursObj.active = {day: getDayKeyForDate(), startISO: nowISO};
+  }
+  await saveHours(emp.code, fmtISODate(state.weekStartDate), hoursObj);
+  renderClockPage();
+}
+
+function openNotesModal(){
+  showModal(`
+    <h3>${t('notesModalTitle')}</h3>
+    <textarea id="notes-input" placeholder="${t('notesPlaceholder')}">${state.hoursObj.notes || ''}</textarea>
+    <div class="modal-row">
+      <button class="btn btn-cancel" id="notes-cancel">${t('cancel')}</button>
+      <button class="btn btn-primary" id="notes-save">${t('saveNote')}</button>
+    </div>
+  `);
+  document.getElementById('notes-cancel').onclick = closeModal;
+  document.getElementById('notes-save').onclick = async ()=>{
+    const val = document.getElementById('notes-input').value;
+    const saveBtn = document.getElementById('notes-save');
+    saveBtn.disabled = true;
+    state.hoursObj.notes = val;
+    await saveHours(state.currentEmployee.code, fmtISODate(state.weekStartDate), state.hoursObj);
+    closeModal();
+    toast(t('noteSavedToast'));
+    renderClockPage();
+  };
+}
+
+/* ===================== MASTER SUMMARY PAGE ===================== */
+async function openMasterPage(){
+  state.view = 'master';
+  resetScroll();
+  app.innerHTML = `${headerHtml({showBack:true})}<main id="master-main"></main><div class="bottom-bar"></div>`;
+  const main = document.getElementById('master-main');
+  renderLoadingInto(main);
+
+  const employees = await loadEmployees();
+  state.employees = employees;
+  state.weekStartDate = getWeekStartDate();
+  const weekKey = fmtISODate(state.weekStartDate);
+
+  const results = [];
+  for(const emp of employees){
+    const hours = await loadHours(emp.code, weekKey);
+    results.push({emp, hours});
+  }
+  state.masterData = results;
+  renderMasterPage();
+}
+
+function renderMasterPage(){
+  stopTimer();
+  resetScroll();
+  const weekEnd = new Date(state.weekStartDate); weekEnd.setDate(weekEnd.getDate()+6);
+  const weekRange = `${fmtDateReadable(state.weekStartDate)} &ndash; ${fmtDateReadable(weekEnd)}`;
+
+  app.innerHTML = `
+    ${headerHtml({showBack:true})}
+    <main>
+      <div class="home-title" style="margin-bottom:18px;">
+        <h1>${t('masterTitle')}</h1>
+        <p>${t('weekOf')} ${weekRange}</p>
+      </div>
+      <div id="master-list"></div>
+    </main>
+  `;
+
+  const list = document.getElementById('master-list');
+  if(state.masterData.length === 0){
+    list.innerHTML = `<p style="text-align:center;color:var(--muted);font-size:13px;margin-top:20px;">${t('noEmployees')}</p>`;
+    return;
+  }
+
+  list.innerHTML = state.masterData.map(({emp, hours}) => {
+    const total = weekTotal(hours);
+    return `
+      <div class="emp-summary-card">
+        <div class="esum-row">
+          <div class="badge-dot" style="background:${emp.color}">${getAvatarEmoji(emp.code)}</div>
+          <div class="esum-info">
+            <div class="esum-name">${escapeHtml(emp.name)}</div>
+            <div class="esum-code">${t('employeeCodeLabel')}: ${emp.code}</div>
+          </div>
+          <div class="esum-total">
+            <span class="num">${fmtHours(total)}</span>
+            <span class="lbl">${t('hrsThisWeek')}</span>
+          </div>
+        </div>
+        <div class="esum-btn-row">
+          <button class="esum-history-btn" data-code="${emp.code}">${t('historyBtn')}</button>
+          <button class="esum-save-btn" data-code="${emp.code}">${t('saveBtn')}</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  list.querySelectorAll('.esum-history-btn').forEach(btn=>{
+    btn.onclick = ()=> openHistoryPage(btn.getAttribute('data-code'));
+  });
+  list.querySelectorAll('.esum-save-btn').forEach(btn=>{
+    btn.onclick = ()=> handleSaveEmployeeFromMaster(btn.getAttribute('data-code'));
+  });
+}
+
+
+/* ===================== PNG SHEET GENERATION ===================== */
+function roundRectPath(ctx, x, y, w, h, r){
+  if(typeof r === 'number') r = {tl:r, tr:r, br:r, bl:r};
+  ctx.beginPath();
+  ctx.moveTo(x+r.tl, y);
+  ctx.lineTo(x+w-r.tr, y);
+  ctx.arcTo(x+w, y, x+w, y+r.tr, r.tr);
+  ctx.lineTo(x+w, y+h-r.br);
+  ctx.arcTo(x+w, y+h, x+w-r.br, y+h, r.br);
+  ctx.lineTo(x+r.bl, y+h);
+  ctx.arcTo(x, y+h, x, y+h-r.bl, r.bl);
+  ctx.lineTo(x, y+r.tl);
+  ctx.arcTo(x, y, x+r.tl, y, r.tl);
+  ctx.closePath();
+}
+function drawWaveStrip(ctx, x, y, w, h, color, amp){
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(x, y+h);
+  const seg = w/6;
+  for(let i=0;i<=6;i++){
+    const px = x + i*seg;
+    const py = y + h/2 + (i%2===0 ? -amp : amp);
+    if(i===0) ctx.lineTo(px, py); else ctx.quadraticCurveTo(x+(i-0.5)*seg, y+h/2+(i%2===0?amp:-amp), px, py);
+  }
+  ctx.lineTo(x+w, y+h);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function buildSheetCanvas(emp, hoursObj, weekStart){
+  const weekEnd = new Date(weekStart); weekEnd.setDate(weekEnd.getDate()+6);
+  const labels = STRINGS[state.lang].dayLabels;
+  const dateLocale = state.lang === 'es' ? 'es-MX' : 'en-US';
+
+  const navyDeep='#013A63', ocean='#0077B6', oceanBright='#00B4D8', sand='#FFF6E9', coral='#E5383B', coralLight='#FF6B6B', seafoam='#1FA98D', muted='#5C7A94', line='#E7EEF3', cream='#FFFDF8';
+
+  const W = 1000, H = 1400;
+  const canvas = document.createElement('canvas');
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d');
+
+  // page background — soft cream with a whisper of blue at the edges
+  ctx.fillStyle = cream;
+  ctx.fillRect(0,0,W,H);
+  const edgeGrad = ctx.createRadialGradient(W/2,H/2,H*0.3,W/2,H/2,H*0.75);
+  edgeGrad.addColorStop(0,'rgba(0,180,216,0)');
+  edgeGrad.addColorStop(1,'rgba(0,119,182,0.05)');
+  ctx.fillStyle = edgeGrad;
+  ctx.fillRect(0,0,W,H);
+
+  const PAD = 46;
+
+  // ---------- Header banner ----------
+  const headerH = 172;
+  ctx.save();
+  roundRectPath(ctx, PAD, 36, W-PAD*2, headerH, 26);
+  ctx.clip();
+  const grad = ctx.createLinearGradient(PAD,36,W-PAD,36+headerH);
+  grad.addColorStop(0, navyDeep);
+  grad.addColorStop(1, ocean);
+  ctx.fillStyle = grad;
+  ctx.fillRect(PAD,36,W-PAD*2,headerH);
+  // playful little bubble/porthole dots in the header for a beachy touch
+  ctx.globalAlpha = 0.12;
+  ctx.fillStyle = '#FFFFFF';
+  [[W-170,60,26],[W-110,110,15],[W-220,130,10],[130,150,40],[70,40,18]].forEach(([cx,cy,r])=>{
+    ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+  // wave along the bottom edge of the header
+  drawWaveStrip(ctx, PAD, 36+headerH-22, W-PAD*2, 22, oceanBright, 6);
+  ctx.restore();
+
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = '#9FE8F7';
+  ctx.font = '700 15px Georgia';
+  ctx.fillText('\u2693  TEXAS GULF MARINA', PAD+30, 36+46);
+
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '700 36px Georgia';
+  ctx.fillText(t('weeklyTimeSheet'), PAD+30, 36+90);
+
+  ctx.fillStyle = '#CDEFF6';
+  ctx.font = '400 16px Georgia';
+  ctx.fillText(`${weekStart.toLocaleDateString(dateLocale,{month:'short',day:'numeric'})} \u2013 ${weekEnd.toLocaleDateString(dateLocale,{month:'short',day:'numeric'})}, ${weekEnd.getFullYear()}`, PAD+30, 36+120);
+
+  // employee badge, overlapping the header bottom-right like a nautical seal
+  const badgeCX = W-PAD-70, badgeCY = 36+headerH-40;
+  ctx.save();
+  ctx.shadowColor = 'rgba(1,58,99,0.35)';
+  ctx.shadowBlur = 14;
+  ctx.shadowOffsetY = 4;
+  ctx.beginPath();
+  ctx.arc(badgeCX, badgeCY, 46, 0, Math.PI*2);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fill();
+  ctx.restore();
+  ctx.beginPath();
+  ctx.arc(badgeCX, badgeCY, 38, 0, Math.PI*2);
+  ctx.fillStyle = emp.color;
+  ctx.fill();
+  ctx.font = '36px -apple-system, "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(getAvatarEmoji(emp.code), badgeCX, badgeCY+2);
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+
+  // ---------- Employee name + total hours row ----------
+  let y = 36+headerH+56;
+  ctx.fillStyle = navyDeep;
+  ctx.font = '700 28px Georgia';
+  ctx.fillText(emp.name, PAD, y);
+  ctx.font = '600 14px -apple-system, sans-serif';
+  ctx.fillStyle = ocean;
+  ctx.fillText(`${t('employeeCodeLabel')}: ${emp.code}`, PAD, y+26);
+
+  const total = weekTotal(hoursObj);
+  const totalBoxW = 224, totalBoxH = 88;
+  const totalBoxX = W-PAD-totalBoxW, totalBoxY = y-58;
+  ctx.save();
+  ctx.shadowColor = 'rgba(1,58,99,0.15)';
+  ctx.shadowBlur = 16;
+  ctx.shadowOffsetY = 6;
+  roundRectPath(ctx, totalBoxX, totalBoxY, totalBoxW, totalBoxH, 18);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fill();
+  ctx.restore();
+  roundRectPath(ctx, totalBoxX, totalBoxY, 8, totalBoxH, {tl:18,bl:18,tr:0,br:0});
+  ctx.fillStyle = coral;
+  ctx.fill();
+  ctx.fillStyle = ocean;
+  ctx.font = '700 11px -apple-system, sans-serif';
+  ctx.fillText(t('totalHoursLabel'), totalBoxX+26, totalBoxY+30);
+  ctx.fillStyle = navyDeep;
+  ctx.font = '700 34px Georgia';
+  ctx.fillText(fmtHours(total), totalBoxX+26, totalBoxY+66);
+
+  // ---------- Days table ----------
+  y += 44;
+  const tableX = PAD, tableW = W-PAD*2;
+  const rowH = 58;
+  const colDayW = 100, colTotalW = 110;
+  const colSegX = tableX + colDayW;
+  const colSegW = tableW - colDayW - colTotalW;
+  const tableH = 40 + rowH*7;
+
+  ctx.save();
+  ctx.shadowColor = 'rgba(1,58,99,0.10)';
+  ctx.shadowBlur = 18;
+  ctx.shadowOffsetY = 6;
+  roundRectPath(ctx, tableX, y, tableW, tableH, 20);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fill();
+  ctx.restore();
+
+  ctx.save();
+  roundRectPath(ctx, tableX, y, tableW, tableH, 20);
+  ctx.clip();
+
+  ctx.fillStyle = navyDeep;
+  ctx.fillRect(tableX, y, tableW, 40);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '700 12px -apple-system, sans-serif';
+  ctx.fillText(t('dayHeader'), tableX+22, y+26);
+  ctx.fillText(t('timeLoggedHeader'), colSegX+8, y+26);
+  ctx.fillText(t('hoursHeader'), tableX+tableW-colTotalW+18, y+26);
+
+  const tableTop = y+40;
+  DAY_KEYS.forEach((k, idx)=>{
+    const rowY = tableTop + idx*rowH;
+    ctx.fillStyle = idx % 2 === 0 ? '#FFFFFF' : '#F2F9FB';
+    ctx.fillRect(tableX, rowY, tableW, rowH);
+
+    ctx.fillStyle = navyDeep;
+    ctx.font = '700 16px Georgia';
+    ctx.fillText(labels[k], tableX+22, rowY+36);
+
+    const segs = hoursObj.days[k];
+    let segText;
+    if(segs.length === 0){
+      segText = t('noHours');
+      ctx.fillStyle = '#B6C4CE';
+      ctx.font = 'italic 13px -apple-system, sans-serif';
+    } else {
+      segText = segs.map(s=>`${fmtTimeShort(s.startISO)}-${fmtTimeShort(s.endISO)}`).join('   |   ');
+      ctx.fillStyle = '#4A6379';
+      ctx.font = '400 13.5px -apple-system, sans-serif';
+    }
+    wrapText(ctx, segText, colSegX+8, rowY+36, colSegW-16, 17);
+
+    const dt = dayTotal(hoursObj, k);
+    ctx.fillStyle = ocean;
+    ctx.font = '700 16px Georgia';
+    ctx.fillText(fmtHours(dt), tableX+tableW-colTotalW+18, rowY+36);
+
+    if(idx < 6){
+      ctx.strokeStyle = line;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(tableX+18, rowY+rowH);
+      ctx.lineTo(tableX+tableW-18, rowY+rowH);
+      ctx.stroke();
+    }
+  });
+  ctx.restore();
+
+  y += tableH + 26;
+
+  // ---------- Week total banner ----------
+  const totalBarH = 56;
+  ctx.save();
+  ctx.shadowColor = 'rgba(229,56,59,0.25)';
+  ctx.shadowBlur = 14;
+  ctx.shadowOffsetY = 5;
+  roundRectPath(ctx, tableX, y, tableW, totalBarH, 16);
+  const totalGrad = ctx.createLinearGradient(tableX,y,tableX+tableW,y);
+  totalGrad.addColorStop(0, coralLight);
+  totalGrad.addColorStop(1, coral);
+  ctx.fillStyle = totalGrad;
+  ctx.fill();
+  ctx.restore();
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '700 17px Georgia';
+  ctx.fillText(t('weekTotalLabel'), tableX+24, y+35);
+  ctx.textAlign = 'right';
+  ctx.fillText(`${fmtHours(total)} hrs`, tableX+tableW-24, y+35);
+  ctx.textAlign = 'left';
+
+  y += totalBarH + 34;
+
+  // ---------- Notes card, styled like a sticky note ----------
+  const notesH = 148;
+  ctx.save();
+  ctx.shadowColor = 'rgba(1,58,99,0.10)';
+  ctx.shadowBlur = 16;
+  ctx.shadowOffsetY = 6;
+  roundRectPath(ctx, tableX, y, tableW, notesH, 18);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fill();
+  ctx.restore();
+
+  // tab
+  const tabW = 130, tabH = 34;
+  roundRectPath(ctx, tableX+24, y-tabH+10, tabW, tabH, {tl:10,tr:10,br:0,bl:0});
+  ctx.fillStyle = seafoam;
+  ctx.fill();
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '700 12px -apple-system, sans-serif';
+  ctx.fillText(t('notesForBossLabel'), tableX+24+18, y-tabH+10+22);
+
+  ctx.fillStyle = '#4A6379';
+  ctx.font = '400 15px -apple-system, sans-serif';
+  const noteText = hoursObj.notes && hoursObj.notes.trim() ? hoursObj.notes.trim() : t('noNotes');
+  wrapMultilineText(ctx, noteText, tableX+28, y+38, tableW-56, 22, 4);
+
+  y += notesH + 28;
+
+  // ---------- Footer ----------
+  drawWaveStrip(ctx, tableX, y, tableW, 14, '#CDEFF6', 4);
+  y += 30;
+  ctx.fillStyle = '#A9BBC7';
+  ctx.font = '400 12px -apple-system, sans-serif';
+  ctx.textAlign = 'center';
+  const localeStr = state.lang === 'es' ? 'es-MX' : 'en-US';
+  ctx.fillText(`${t('generatedFooter')} ${new Date().toLocaleString(localeStr)}  \u00b7  Marina Manager  \u00b7  Texas Gulf Marina`, W/2, y);
+  ctx.textAlign = 'left';
+
+  return {canvas, emp, weekStart};
+}
+
+function handleSaveSheet(){
+  const {canvas, emp, weekStart} = buildSheetCanvas(state.currentEmployee, state.hoursObj, state.weekStartDate);
+  canvas.toBlob(function(blob){
+    if(!blob){ toast(t('sheetGenError'), true); return; }
+    const safeName = emp.name.replace(/[^a-z0-9]+/gi,'_');
+    const filename = `${safeName}_week_${fmtISODate(weekStart)}.png`;
+    openSaveOptions(blob, filename);
+  }, 'image/png');
+}
+
+function handleSaveEmployeeFromMaster(code){
+  const entry = state.masterData.find(d => d.emp.code === code);
+  if(!entry) return;
+  const {canvas, emp, weekStart} = buildSheetCanvas(entry.emp, entry.hours, state.weekStartDate);
+  canvas.toBlob(function(blob){
+    if(!blob){ toast(t('sheetGenError'), true); return; }
+    const safeName = emp.name.replace(/[^a-z0-9]+/gi,'_');
+    const filename = `${safeName}_week_${fmtISODate(weekStart)}.png`;
+    openSaveOptions(blob, filename);
+  }, 'image/png');
+}
+
+function downloadBlob(blob, filename){
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 4000);
+}
+
+function openSaveOptions(blob, filename){
+  const file = new File([blob], filename, {type:'image/png'});
+  const canNativeShare = !!(navigator.canShare && navigator.share && navigator.canShare({files:[file]}));
+  showModal(`
+    <h3>${t('saveOptionsTitle')}</h3>
+    <div class="confirm-text">${t('saveOptionsBody')}</div>
+    <div class="modal-row">
+      <button class="btn btn-cancel" id="save-cancel">${t('cancel')}</button>
+      <button class="btn btn-primary" id="save-photos">${t('savePhotosBtn')}</button>
+    </div>
+    <div style="height:10px"></div>
+    <div class="modal-row">
+      <button class="btn btn-primary" style="background:var(--navy-deep)" id="save-download">${t('saveDownloadBtn')}</button>
+    </div>
+  `);
+  document.getElementById('save-cancel').onclick = closeModal;
+  document.getElementById('save-download').onclick = ()=>{
+    downloadBlob(blob, filename);
+    closeModal();
+    toast(t('sheetSavedToast'));
+  };
+  document.getElementById('save-photos').onclick = async ()=>{
+    if(canNativeShare){
+      try{
+        await navigator.share({files:[file], title: filename});
+        closeModal();
+        toast(t('sheetSavedToast'));
+      }catch(err){
+        // user cancelled the native share sheet — leave modal open, do nothing
+      }
+    } else {
+      toast(t('shareUnavailable'));
+      downloadBlob(blob, filename);
+      closeModal();
+    }
+  };
+}
+
+function wrapText(ctx, text, x, y, maxWidth, lineHeight){
+  const words = text.split(' ');
+  let line = '';
+  let curY = y;
+  for(let n=0;n<words.length;n++){
+    const testLine = line + words[n] + ' ';
+    const metrics = ctx.measureText(testLine);
+    if(metrics.width > maxWidth && n > 0){
+      ctx.fillText(line, x, curY);
+      line = words[n] + ' ';
+      curY += lineHeight;
+    } else {
+      line = testLine;
+    }
+  }
+  ctx.fillText(line, x, curY);
+}
+
+function wrapMultilineText(ctx, text, x, y, maxWidth, lineHeight, maxLines){
+  const paragraphs = text.split('\n');
+  let curY = y;
+  let lineCount = 0;
+  outer:
+  for(const para of paragraphs){
+    const words = para.split(' ');
+    let line = '';
+    for(let n=0;n<words.length;n++){
+      const testLine = line + words[n] + ' ';
+      const metrics = ctx.measureText(testLine);
+      if(metrics.width > maxWidth && n > 0){
+        ctx.fillText(line, x, curY);
+        line = words[n] + ' ';
+        curY += lineHeight;
+        lineCount++;
+        if(lineCount >= maxLines) break outer;
+      } else {
+        line = testLine;
+      }
+    }
+    ctx.fillText(line, x, curY);
+    curY += lineHeight;
+    lineCount++;
+    if(lineCount >= maxLines) break;
+  }
+}
+
+/* ===================== SHARED: ROLE CHECK + PHOTO COMPRESSION + BACK ROUTER ===================== */
+function canQuote(){
+  return state.session && (state.session.type === 'admin' || state.session.type === 'master');
+}
+function compressImage(file){
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const maxDim = 900;
+        let w = img.width, h = img.height;
+        if(w > h && w > maxDim){ h = Math.round(h * maxDim / w); w = maxDim; }
+        else if(h > maxDim){ w = Math.round(w * maxDim / h); h = maxDim; }
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/jpeg', 0.7));
+      };
+      img.onerror = reject;
+      img.src = e.target.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+function goBack(){
+  const v = state.view;
+  if(v === 'boatForm'){ boatOpenChecklist(); return; }
+  if(v === 'quoteBuilder'){ boatRenderForm(); return; }
+  if(v === 'orderForm'){ orderOpenList(); return; }
+  if(v === 'calEventForm'){ calRenderView(); return; }
+  renderHome();
+}
+
+/* ===================== BOAT CHECKLIST MODULE ===================== */
+const BOAT_SYMPTOMS = ["WON'T START","OVERHEATING","LOW POWER","ROUGH IDLE","POOR FUEL ECONOMY","LEAKING","ELECTRICAL ISSUE"];
+const BOAT_DAMAGE_ITEMS = ["HULL / GELCOAT","DECK / HARDWARE","WINDSHIELD / GLASS","RAILS / STANCHIONS","CANVAS / TOP","ELECTRONICS","PROPELLER / LOWER UNIT","TRIM TABS / JACK PLATES","NAVIGATION LIGHTS","ANCHOR / WINDLASS"];
+const BOAT_SYSTEMS = {
+  "Engine": ["OIL LEVEL","OIL CONDITION","COOLANT","BELTS / HOSES","FUEL SYSTEM","SPARK / INJECTION","EXHAUST"],
+  "Fuel System": ["FUEL LEVEL","FUEL LINES","WATER SEPARATOR","PRIMER BULB","FUEL FILTER","TANK CONDITION"],
+  "Electrical": ["BATTERY 1","BATTERY 2","CHARGING SYS","STARTER","WIRING / CONN.","FUSES / BREAKERS","LIGHTS"],
+  "Bilge / Pumps": ["BILGE PUMPS","MANUAL PUMP","FLOAT SWITCH","BILGE CLEAN","THRU-HULLS"],
+  "Steering": ["STEERING FLUID","TILT / TRIM","HYDRAULIC LINES","CABLES","HELM OPERATION"],
+  "Electronics": ["GPS / CHART PLOTTER","RADAR","VHF RADIO","SONAR","AUTOPILOT"],
+  "Safety": ["LIFE JACKETS","FIRE EXTINGUISHER","HORN","FLARES","FIRST AID KIT"]
+};
+const BOAT_PFPS = ['🦑','🐟','🌴','⛵','⚓','🐡','🦀','🐠','🦞','🐬','🌊','🐢'];
+const BOAT_PFP_COLORS = ['#CDEFF6','#D7F3EC','#FFE3D6','#E4E9F7','#FBE4E6','#DFF2E1'];
+
+let boatCurrentBoat = null;
+let boatsCache = [];
+let boatPartsRows = [];
+let boatPhotosState = [];
+let boatFormDirty = false;
+
+function boatHashStr(str){
+  let h = 0;
+  for(let i=0; i<str.length; i++){ h = (h * 31 + str.charCodeAt(i)) >>> 0; }
+  return h;
+}
+function boatPfpFor(id){
+  const h = boatHashStr(id || 'x');
+  return {
+    emoji: BOAT_PFPS[h % BOAT_PFPS.length],
+    color: BOAT_PFP_COLORS[Math.floor(h / BOAT_PFPS.length) % BOAT_PFP_COLORS.length]
+  };
+}
+function boatStatusPriority(status){
+  if(status === 'red') return 0;
+  if(status === 'blue') return 1;
+  if(status === 'green') return 2;
+  return 3;
+}
+function boatSortCache(){
+  boatsCache.sort((a,b)=>{
+    const p = boatStatusPriority(a.status_light) - boatStatusPriority(b.status_light);
+    if(p !== 0) return p;
+    return new Date(b.updated_at||0) - new Date(a.updated_at||0);
+  });
+}
+
+async function boatOpenChecklist(){
+  state.view = 'boatHome';
+  resetScroll();
+  app.innerHTML = `
+    ${headerHtml({showBack:true, subtitle: t('boatSub')})}
+    <main>
+      <button class="newboat-btn" id="newBoatBtn">${t('boatNewBtn')}</button>
+      <div class="search-row"><input type="text" id="boatSearchInput" placeholder="${t('boatSearchPlaceholder')}"></div>
+      <div id="boatListArea"><div class="loading-wrap"><div class="spinner"></div>${t('boatLoading')}</div></div>
+    </main>
+  `;
+  document.getElementById('newBoatBtn').onclick = () => boatOpenForm(null);
+  document.getElementById('boatSearchInput').addEventListener('input', (e)=>{
+    boatRenderList(e.target.value.trim().toLowerCase());
+  });
+
+  const { data, error } = await sbClient.from('boats').select('*').order('updated_at', { ascending:false });
+  if(error){
+    document.getElementById('boatListArea').innerHTML = `<div class="empty-note">${t('boatLoadError')}<br>${escapeHtml(error.message)}</div>`;
+    return;
+  }
+  boatsCache = data || [];
+
+  const { data: quoteData } = await sbClient.from('quotes').select('boat_id, status, created_at').order('created_at', { ascending:false });
+  if(quoteData){
+    const seen = {};
+    quoteData.forEach(q => { if(!seen[q.boat_id]) seen[q.boat_id] = q.status; });
+    boatsCache.forEach(b => { b._quote_status = seen[b.id] || null; });
+  }
+  boatSortCache();
+  boatRenderList('');
+}
+
+function boatRenderList(filter){
+  const listArea = document.getElementById('boatListArea');
+  if(!listArea) return;
+  let list = boatsCache;
+  if(filter){
+    list = list.filter(b =>
+      (b.vessel_name||'').toLowerCase().includes(filter) ||
+      (b.customer_name||'').toLowerCase().includes(filter) ||
+      (b.hull_id||'').toLowerCase().includes(filter)
+    );
+  }
+  if(list.length === 0){
+    listArea.innerHTML = `<div class="empty-note">${t('boatEmptyNote')}</div>`;
+    return;
+  }
+  listArea.innerHTML = list.map(b => {
+    const pfp = boatPfpFor(b.id);
+    const quoteBadge = b._quote_status ? `<div class="quote-badge ${b._quote_status}">📄 ${t('boatQuoteLabel')}: ${t('quoteStatus_'+b._quote_status)}</div>` : '';
+    return `
+    <div class="boat-row" data-id="${b.id}">
+      <div class="boat-row-top">
+        <div class="ico" style="background:${pfp.color};">${pfp.emoji}</div>
+        <div class="info">
+          <div class="nm">${escapeHtml(b.vessel_name || t('boatUnnamed'))}</div>
+          <div class="sub">${escapeHtml(b.customer_name || t('boatNoCustomer'))}${b.job_date ? ' · ' + b.job_date : ''}</div>
+          ${quoteBadge}
+        </div>
+        <div class="arrow">›</div>
+      </div>
+      <div class="status-dots">
+        <span class="sd-label">${t('statusLabel')}</span>
+        <div class="status-dot red ${b.status_light==='red'?'active':''}" data-color="red"></div>
+        <div class="status-dot blue ${b.status_light==='blue'?'active':''}" data-color="blue"></div>
+        <div class="status-dot green ${b.status_light==='green'?'active':''}" data-color="green"></div>
+      </div>
+    </div>
+  `;}).join('');
+
+  listArea.querySelectorAll('.boat-row').forEach(row=>{
+    row.querySelector('.boat-row-top').onclick = () => {
+      const boat = boatsCache.find(b => b.id === row.dataset.id);
+      boatOpenForm(boat);
+    };
+    row.querySelectorAll('.status-dot').forEach(dot=>{
+      dot.onclick = (e) => { e.stopPropagation(); boatSetStatus(row.dataset.id, dot.dataset.color, filter); };
+    });
+  });
+}
+
+async function boatSetStatus(id, color, filter){
+  const boat = boatsCache.find(b => b.id === id);
+  if(!boat) return;
+  const newStatus = boat.status_light === color ? null : color;
+  boat.status_light = newStatus;
+  boatSortCache();
+  boatRenderList(filter);
+  const { error } = await sbClient.from('boats').update({ status_light: newStatus }).eq('id', id);
+  if(error){ toast(t('connError'), true); }
+}
+
+function boatBlank(){
+  return {
+    id: null, job_number:'', job_date:'', technician:'',
+    vessel_name:'', hull_id:'', year:'', length:'', make_model:'', registration:'', port_of_registry:'', location:'',
+    customer_name:'', phone:'', email:'', address:'', city:'', state:'', zip:'',
+    engine_make:'', engine_model:'', serial_number:'', engine_hours:'', fuel_type:'', drive_type:'', num_engines:'', total_hp:'',
+    complaint:'', symptoms:[], symptom_other:'',
+    damage_check:[], damage_other:'',
+    systems_checked:{},
+    work_performed:'', parts:[],
+    hours:0,
+    recommendations:'',
+    photos:[]
+  };
+}
+
+function boatOpenForm(boat){
+  boatCurrentBoat = boat ? JSON.parse(JSON.stringify(boat)) : boatBlank();
+  boatPartsRows = (boatCurrentBoat.parts && boatCurrentBoat.parts.length) ? JSON.parse(JSON.stringify(boatCurrentBoat.parts)) : [];
+  boatPhotosState = (boatCurrentBoat.photos && boatCurrentBoat.photos.length) ? [...boatCurrentBoat.photos] : [];
+  boatFormDirty = false;
+  boatRenderForm();
+}
+
+function bfld(val){ return val === undefined || val === null ? '' : val; }
+
+function boatRenderForm(){
+  state.view = 'boatForm';
+  resetScroll();
+  const b = boatCurrentBoat;
+  const heroPfp = boatPfpFor(b.id || 'new');
+
+  app.innerHTML = `
+    ${headerHtml({showBack:true, subtitle: b.vessel_name || t('boatUntitledVessel')})}
+    <main id="boatFormMain">
+      <div class="vessel-hero">
+        <div class="hero-ico" style="background:${heroPfp.color};">${heroPfp.emoji}</div>
+        <div class="hero-info">
+          <div class="hero-name">${escapeHtml(b.vessel_name || t('boatUntitledVessel'))}</div>
+          <div class="hero-sub">${escapeHtml(b.customer_name || t('boatNoCustomerYet'))}${b.job_date ? ' · ' + b.job_date : ''}</div>
+        </div>
+      </div>
+
+      <details class="section-card" open>
+        <summary><span class="emoji">📷</span> ${t('secPhotos')} <span class="chev">▾</span></summary>
+        <div class="section-body">
+          <div class="photo-grid" id="boatPhotoGrid"></div>
+          <input type="file" id="boatPhotoInput" accept="image/*" class="hidden">
+        </div>
+      </details>
+
+      <details class="section-card" open>
+        <summary><span class="emoji">📋</span> ${t('secJobInfo')} <span class="chev">▾</span></summary>
+        <div class="section-body">
+          <div class="field-row">
+            <div class="field"><label>${t('fJobNumber')}</label><input type="text" id="job_number" value="${bfld(b.job_number)}"></div>
+            <div class="field"><label>${t('fDate')}</label><input type="date" id="job_date" value="${bfld(b.job_date)}"></div>
+          </div>
+          <div class="field"><label>${t('fTechnician')}</label><input type="text" id="technician" value="${bfld(b.technician)}"></div>
+        </div>
+      </details>
+
+      <details class="section-card" open>
+        <summary><span class="emoji">⚓</span> ${t('secVesselInfo')} <span class="chev">▾</span></summary>
+        <div class="section-body">
+          <div class="field"><label>${t('fVesselName')}</label><input type="text" id="vessel_name" value="${bfld(b.vessel_name)}"></div>
+          <div class="field"><label>${t('fHullId')}</label><input type="text" id="hull_id" value="${bfld(b.hull_id)}"></div>
+          <div class="field-row">
+            <div class="field"><label>${t('fYear')}</label><input type="text" id="year" value="${bfld(b.year)}"></div>
+            <div class="field"><label>${t('fLength')}</label><input type="text" id="length" value="${bfld(b.length)}"></div>
+          </div>
+          <div class="field"><label>${t('fMakeModel')}</label><input type="text" id="make_model" value="${bfld(b.make_model)}"></div>
+          <div class="field"><label>${t('fRegistration')}</label><input type="text" id="registration" value="${bfld(b.registration)}"></div>
+          <div class="field"><label>${t('fPortOfRegistry')}</label><input type="text" id="port_of_registry" value="${bfld(b.port_of_registry)}"></div>
+          <div class="field"><label>${t('fLocation')}</label><input type="text" id="location" value="${bfld(b.location)}"></div>
+        </div>
+      </details>
+
+      <details class="section-card">
+        <summary><span class="emoji">👤</span> ${t('secCustomerInfo')} <span class="chev">▾</span></summary>
+        <div class="section-body">
+          <div class="field"><label>${t('fCustomerName')}</label><input type="text" id="customer_name" value="${bfld(b.customer_name)}"></div>
+          <div class="field"><label>${t('fPhone')}</label><input type="tel" id="phone" value="${bfld(b.phone)}"></div>
+          <div class="field"><label>${t('fEmail')}</label><input type="email" id="email" value="${bfld(b.email)}"></div>
+          <div class="field"><label>${t('fAddress')}</label><input type="text" id="address" value="${bfld(b.address)}"></div>
+          <div class="field"><label>${t('fCity')}</label><input type="text" id="city" value="${bfld(b.city)}"></div>
+          <div class="field-row">
+            <div class="field"><label>${t('fState')}</label><input type="text" id="state" value="${bfld(b.state)}"></div>
+            <div class="field"><label>${t('fZip')}</label><input type="text" id="zip" value="${bfld(b.zip)}"></div>
+          </div>
+        </div>
+      </details>
+
+      <details class="section-card">
+        <summary><span class="emoji">⚙️</span> ${t('secEngineInfo')} <span class="chev">▾</span></summary>
+        <div class="section-body">
+          <div class="field"><label>${t('fEngineMake')}</label><input type="text" id="engine_make" value="${bfld(b.engine_make)}"></div>
+          <div class="field"><label>${t('fEngineModel')}</label><input type="text" id="engine_model" value="${bfld(b.engine_model)}"></div>
+          <div class="field"><label>${t('fSerialNumber')}</label><input type="text" id="serial_number" value="${bfld(b.serial_number)}"></div>
+          <div class="field"><label>${t('fEngineHours')}</label><input type="text" id="engine_hours" value="${bfld(b.engine_hours)}"></div>
+          <div class="field">
+            <label>${t('fFuelType')}</label>
+            <div class="radio-row">
+              <label class="radio-opt"><input type="radio" name="fuel_type" value="Gas" ${b.fuel_type==='Gas'?'checked':''}> ${t('fuelGas')}</label>
+              <label class="radio-opt"><input type="radio" name="fuel_type" value="Diesel" ${b.fuel_type==='Diesel'?'checked':''}> ${t('fuelDiesel')}</label>
+            </div>
+          </div>
+          <div class="field">
+            <label>${t('fDriveType')}</label>
+            <div class="radio-row">
+              <label class="radio-opt"><input type="radio" name="drive_type" value="Outboard" ${b.drive_type==='Outboard'?'checked':''}> ${t('driveOutboard')}</label>
+              <label class="radio-opt"><input type="radio" name="drive_type" value="Sterndrive" ${b.drive_type==='Sterndrive'?'checked':''}> ${t('driveSterndrive')}</label>
+              <label class="radio-opt"><input type="radio" name="drive_type" value="Inboard" ${b.drive_type==='Inboard'?'checked':''}> ${t('driveInboard')}</label>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label>${t('fNumEngines')}</label><input type="text" id="num_engines" value="${bfld(b.num_engines)}"></div>
+            <div class="field"><label>${t('fTotalHp')}</label><input type="text" id="total_hp" value="${bfld(b.total_hp)}"></div>
+          </div>
+        </div>
+      </details>
+
+      <details class="section-card">
+        <summary><span class="emoji">💬</span> ${t('secComplaint')} <span class="chev">▾</span></summary>
+        <div class="section-body">
+          <div class="field"><label>${t('fComplaint')}</label><textarea id="complaint">${bfld(b.complaint)}</textarea></div>
+          <div class="chk-cat">
+            <h4>${t('symptomsHeader')}</h4>
+            <div class="chk-grid" id="symptomsGrid">
+              ${BOAT_SYMPTOMS.map(s => `<label class="chk-item"><input type="checkbox" value="${s}" ${b.symptoms.includes(s)?'checked':''}> ${s}</label>`).join('')}
+            </div>
+            <div class="field" style="margin-top:8px;"><label>${t('fOtherSymptom')}</label><input type="text" id="symptom_other" value="${bfld(b.symptom_other)}"></div>
+          </div>
+        </div>
+      </details>
+
+      <details class="section-card">
+        <summary><span class="emoji">🔎</span> ${t('secDamage')} <span class="chev">▾</span></summary>
+        <div class="section-body">
+          <div class="chk-grid" id="damageGrid">
+            ${BOAT_DAMAGE_ITEMS.map(s => `<label class="chk-item"><input type="checkbox" value="${s}" ${b.damage_check.includes(s)?'checked':''}> ${s}</label>`).join('')}
+          </div>
+          <div class="field" style="margin-top:10px;"><label>${t('fOther')}</label><input type="text" id="damage_other" value="${bfld(b.damage_other)}"></div>
+        </div>
+      </details>
+
+      <details class="section-card">
+        <summary><span class="emoji">🛠️</span> ${t('secSystems')} <span class="chev">▾</span></summary>
+        <div class="section-body" id="systemsBody">
+          ${Object.keys(BOAT_SYSTEMS).map(cat => `
+            <div class="chk-cat">
+              <h4>${cat}</h4>
+              <div class="chk-grid" data-cat="${cat}">
+                ${BOAT_SYSTEMS[cat].map(item => `<label class="chk-item"><input type="checkbox" value="${item}" ${(b.systems_checked[cat]||[]).includes(item)?'checked':''}> ${item}</label>`).join('')}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </details>
+
+      <details class="section-card">
+        <summary><span class="emoji">🔧</span> ${t('secWorkPerformed')} <span class="chev">▾</span></summary>
+        <div class="section-body">
+          <div class="field"><textarea id="work_performed" style="min-height:130px;">${bfld(b.work_performed)}</textarea></div>
+        </div>
+      </details>
+
+      <details class="section-card" open>
+        <summary><span class="emoji">🧾</span> ${t('secParts')} <span class="chev">▾</span></summary>
+        <div class="section-body">
+          <div class="parts-table">
+            <div class="parts-head"><span>${t('colQty')}</span><span>${t('colPartDesc')}</span></div>
+            <div id="boatPartsRows"></div>
+          </div>
+          <button class="add-part-btn" id="boatAddPartBtn">${t('addPartBtn')}</button>
+          <div class="totals-box">
+            <div class="field" style="margin-bottom:0;">
+              <label>${t('fHoursLabor')}</label>
+              <input type="number" id="hours" step="0.25" value="${b.hours||0}">
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details class="section-card">
+        <summary><span class="emoji">✅</span> ${t('secRecommendations')} <span class="chev">▾</span></summary>
+        <div class="section-body">
+          <div class="field"><textarea id="recommendations" style="min-height:110px;">${bfld(b.recommendations)}</textarea></div>
+        </div>
+      </details>
+    </main>
+    <div class="bottom-bar">
+      <div class="bottom-bar-inner">
+        ${b.id ? '<button class="mdelete" id="boatDeleteBtn">🗑</button>' : ''}
+        ${(b.id && canQuote()) ? '<button class="mquote" id="boatQuoteBtn">📄</button>' : ''}
+        <button class="msave" id="boatSaveBtn">${t('saveJobBtn')}</button>
+      </div>
+    </div>
+  `;
+
+  boatRenderPartsRows();
+  boatRenderPhotoGrid();
+
+  document.getElementById('boatAddPartBtn').onclick = () => { boatPartsRows.push({ qty:'', desc:'' }); boatRenderPartsRows(); boatFormDirty = true; };
+  document.getElementById('boatSaveBtn').onclick = boatSaveBoat;
+  if(b.id){ document.getElementById('boatDeleteBtn').onclick = boatDeleteBoat; }
+  if(b.id && canQuote()){ document.getElementById('boatQuoteBtn').onclick = () => quoteOpenBuilder(b); }
+
+  const mainEl = document.getElementById('boatFormMain');
+  mainEl.oninput = () => { boatFormDirty = true; };
+  mainEl.onchange = () => { boatFormDirty = true; };
+}
+
+function boatRenderPhotoGrid(){
+  const grid = document.getElementById('boatPhotoGrid');
+  if(!grid) return;
+  const slots = [];
+  for(let i=0; i<3; i++){
+    if(boatPhotosState[i]){
+      slots.push(`<div class="photo-slot" data-i="${i}"><img src="${boatPhotosState[i]}"><div class="rm" data-rm="${i}">✕</div></div>`);
+    } else {
+      slots.push(`<div class="photo-slot" data-add="${i}"><span class="plus">+</span></div>`);
+    }
+  }
+  grid.innerHTML = slots.join('');
+  grid.querySelectorAll('[data-add]').forEach(el=>{ el.onclick = () => document.getElementById('boatPhotoInput').click(); });
+  grid.querySelectorAll('[data-rm]').forEach(el=>{
+    el.onclick = (e) => { e.stopPropagation(); boatPhotosState.splice(parseInt(el.dataset.rm), 1); boatFormDirty = true; boatRenderPhotoGrid(); };
+  });
+  const input = document.getElementById('boatPhotoInput');
+  input.onchange = async (e) => {
+    const file = e.target.files[0];
+    if(!file) return;
+    if(boatPhotosState.length >= 3){ toast(t('maxPhotosToast'), true); input.value = ''; return; }
+    try {
+      const compressed = await compressImage(file);
+      boatPhotosState.push(compressed);
+      boatFormDirty = true;
+      boatRenderPhotoGrid();
+    } catch(err){ toast(t('photoLoadError'), true); }
+    input.value = '';
+  };
+}
+
+function boatRenderPartsRows(){
+  const container = document.getElementById('boatPartsRows');
+  if(!container) return;
+  container.innerHTML = boatPartsRows.map((p, i) => `
+    <div class="parts-row" data-i="${i}">
+      <input type="number" class="p-qty" value="${p.qty}" placeholder="0">
+      <input type="text" class="p-desc" value="${escapeHtml(p.desc)}" placeholder="${t('colPartDesc')}">
+      <div class="del-row" data-del="${i}">${t('removeLabel')}</div>
+    </div>
+  `).join('');
+  container.querySelectorAll('.parts-row').forEach(row=>{
+    const i = parseInt(row.dataset.i);
+    row.querySelector('.p-qty').addEventListener('input', e=>{ boatPartsRows[i].qty = e.target.value; });
+    row.querySelector('.p-desc').addEventListener('input', e=>{ boatPartsRows[i].desc = e.target.value; });
+  });
+  container.querySelectorAll('[data-del]').forEach(el=>{
+    el.onclick = () => { boatPartsRows.splice(parseInt(el.dataset.del), 1); boatRenderPartsRows(); boatFormDirty = true; };
+  });
+}
+
+function boatGetChecked(gridEl){
+  return Array.from(gridEl.querySelectorAll('input[type=checkbox]:checked')).map(i=>i.value);
+}
+
+function boatCollectFormData(){
+  const g = id => document.getElementById(id);
+  const val = id => g(id) ? g(id).value : '';
+  const fuelType = document.querySelector('input[name="fuel_type"]:checked');
+  const driveType = document.querySelector('input[name="drive_type"]:checked');
+  const systems_checked = {};
+  document.querySelectorAll('#systemsBody .chk-grid').forEach(grid=>{ systems_checked[grid.dataset.cat] = boatGetChecked(grid); });
+  const hrs = parseFloat(val('hours')) || 0;
+  return {
+    job_number: val('job_number'), job_date: val('job_date') || null, technician: val('technician'),
+    vessel_name: val('vessel_name'), hull_id: val('hull_id'), year: val('year'), length: val('length'), make_model: val('make_model'),
+    registration: val('registration'), port_of_registry: val('port_of_registry'), location: val('location'),
+    customer_name: val('customer_name'), phone: val('phone'), email: val('email'), address: val('address'), city: val('city'), state: val('state'), zip: val('zip'),
+    engine_make: val('engine_make'), engine_model: val('engine_model'), serial_number: val('serial_number'), engine_hours: val('engine_hours'),
+    fuel_type: fuelType ? fuelType.value : null, drive_type: driveType ? driveType.value : null,
+    num_engines: val('num_engines'), total_hp: val('total_hp'),
+    complaint: val('complaint'),
+    symptoms: boatGetChecked(document.getElementById('symptomsGrid')),
+    symptom_other: val('symptom_other'),
+    damage_check: boatGetChecked(document.getElementById('damageGrid')),
+    damage_other: val('damage_other'),
+    systems_checked,
+    work_performed: val('work_performed'),
+    parts: boatPartsRows.map(p=>({ qty:p.qty, desc:p.desc })),
+    photos: boatPhotosState,
+    hours: hrs,
+    recommendations: val('recommendations'),
+    updated_at: new Date().toISOString()
+  };
+}
+
+async function boatSaveBoat(){
+  const payload = boatCollectFormData();
+  const saveBtn = document.getElementById('boatSaveBtn');
+  saveBtn.disabled = true;
+  saveBtn.textContent = t('savingBtn');
+  let result;
+  if(boatCurrentBoat.id){
+    result = await sbClient.from('boats').update(payload).eq('id', boatCurrentBoat.id).select().single();
+  } else {
+    result = await sbClient.from('boats').insert(payload).select().single();
+  }
+  saveBtn.disabled = false;
+  saveBtn.textContent = t('saveJobBtn');
+  if(result.error){ toast(t('saveFailedToast') + result.error.message, true); return; }
+  boatCurrentBoat = result.data;
+  boatFormDirty = false;
+  toast(t('jobSavedToast'));
+  boatRenderForm();
+}
+
+async function boatDeleteBoat(){
+  showModal(`
+    <h3>${t('deleteJobTitle')}</h3>
+    <div class="confirm-text">${t('deleteJobBody')}</div>
+    <div class="modal-row">
+      <button class="btn btn-cancel" id="boat-del-cancel">${t('cancel')}</button>
+      <button class="btn btn-danger" id="boat-del-confirm">${t('remove')}</button>
+    </div>
+  `);
+  document.getElementById('boat-del-cancel').onclick = closeModal;
+  document.getElementById('boat-del-confirm').onclick = async ()=>{
+    const { error } = await sbClient.from('boats').delete().eq('id', boatCurrentBoat.id);
+    closeModal();
+    if(error){ toast(t('deleteFailedToast') + error.message, true); return; }
+    toast(t('jobDeletedToast'));
+    boatOpenChecklist();
+  };
+}
+
+/* ===================== QUOTE BUILDER ===================== */
+let quoteCurrent = null;
+let quotePartsRows = [];
+
+function quoteGenerateNumber(){
+  const d = new Date();
+  const ymd = d.getFullYear().toString().slice(2) + String(d.getMonth()+1).padStart(2,'0') + String(d.getDate()).padStart(2,'0');
+  const rand = Math.floor(100 + Math.random()*900);
+  return 'TGM-' + ymd + '-' + rand;
+}
+function quoteBlankFromBoat(boat){
+  return {
+    id: null, boat_id: boat.id, quote_number: quoteGenerateNumber(),
+    customer_name: boat.customer_name || '', customer_email: boat.email || '',
+    vessel_name: boat.vessel_name || '', make_model: boat.make_model || '', length: boat.length || '',
+    scope_of_work: boat.work_performed || '', labor_rate: 0, labor_hours: boat.hours || 0,
+    parts: (boat.parts || []).map(p => ({ qty:p.qty || '', desc:p.desc || '', price:'' })),
+    equipment_fees: 0, estimated_start: '', estimated_end: '', deposit_amount: 0,
+    payment_schedule: '', payment_methods: '', late_fee_terms: '', exclusions: '', status: 'pending'
+  };
+}
+
+async function quoteOpenBuilder(boat){
+  state.view = 'quoteBuilder';
+  resetScroll();
+  app.innerHTML = `${headerHtml({showBack:true, subtitle: t('quoteSub')})}<main><div class="loading-wrap"><div class="spinner"></div>${t('quoteLoading')}</div></main>`;
+  const { data } = await sbClient.from('quotes').select('*').eq('boat_id', boat.id).order('created_at', { ascending:false }).limit(1);
+  quoteCurrent = (data && data[0]) ? data[0] : quoteBlankFromBoat(boat);
+  quotePartsRows = (quoteCurrent.parts && quoteCurrent.parts.length) ? JSON.parse(JSON.stringify(quoteCurrent.parts)) : [];
+  quoteRenderBuilder(boat);
+}
+
+function qfld(val){ return val === undefined || val === null ? '' : val; }
+
+function quoteRenderBuilder(boat){
+  state.view = 'quoteBuilder';
+  const q = quoteCurrent;
+  app.innerHTML = `
+    ${headerHtml({showBack:true, subtitle: q.quote_number})}
+    <main>
+      <div class="vessel-hero">
+        <div class="hero-ico" style="background:${boatPfpFor(boat.id).color};">📄</div>
+        <div class="hero-info">
+          <div class="hero-name">${escapeHtml(q.quote_number)}</div>
+          <div class="hero-sub">${escapeHtml(q.vessel_name || t('boatUntitledVessel'))}</div>
+        </div>
+      </div>
+
+      <details class="section-card" open>
+        <summary><span class="emoji">👤</span> ${t('secCustomerVessel')} <span class="chev">▾</span></summary>
+        <div class="section-body">
+          <div class="field"><label>${t('fCustomerName')}</label><input type="text" id="q_customer_name" value="${qfld(q.customer_name)}"></div>
+          <div class="field"><label>${t('fCustomerEmail')}</label><input type="email" id="q_customer_email" value="${qfld(q.customer_email)}"></div>
+          <div class="field"><label>${t('fVesselName')}</label><input type="text" id="q_vessel_name" value="${qfld(q.vessel_name)}"></div>
+          <div class="field-row">
+            <div class="field"><label>${t('fMakeModel')}</label><input type="text" id="q_make_model" value="${qfld(q.make_model)}"></div>
+            <div class="field"><label>${t('fLength')}</label><input type="text" id="q_length" value="${qfld(q.length)}"></div>
+          </div>
+        </div>
+      </details>
+
+      <details class="section-card" open>
+        <summary><span class="emoji">📝</span> ${t('secScope')} <span class="chev">▾</span></summary>
+        <div class="section-body"><div class="field"><textarea id="q_scope" style="min-height:110px;">${qfld(q.scope_of_work)}</textarea></div></div>
+      </details>
+
+      <details class="section-card" open>
+        <summary><span class="emoji">🔧</span> ${t('secLabor')} <span class="chev">▾</span></summary>
+        <div class="section-body">
+          <div class="field-row">
+            <div class="field"><label>${t('fLaborRate')}</label><input type="number" id="q_labor_rate" step="0.01" value="${q.labor_rate||0}"></div>
+            <div class="field"><label>${t('fLaborHours')}</label><input type="number" id="q_labor_hours" step="0.25" value="${q.labor_hours||0}"></div>
+          </div>
+        </div>
+      </details>
+
+      <details class="section-card" open>
+        <summary><span class="emoji">🧾</span> ${t('secParts')} <span class="chev">▾</span></summary>
+        <div class="section-body">
+          <div class="quote-parts-table">
+            <div class="quote-parts-head"><span>${t('colQty')}</span><span>${t('colDesc')}</span><span>${t('colPrice')}</span><span>${t('colTotal')}</span></div>
+            <div id="quotePartsRowsArea"></div>
+          </div>
+          <button class="add-part-btn" id="qAddPartBtn">${t('addPartBtn')}</button>
+        </div>
+      </details>
+
+      <details class="section-card" open>
+        <summary><span class="emoji">🏗️</span> ${t('secEquipmentFees')} <span class="chev">▾</span></summary>
+        <div class="section-body"><div class="field"><label>${t('fEquipmentFees')}</label><input type="number" id="q_equipment_fees" step="0.01" value="${q.equipment_fees||0}"></div></div>
+      </details>
+
+      <details class="section-card">
+        <summary><span class="emoji">📅</span> ${t('secTimeline')} <span class="chev">▾</span></summary>
+        <div class="section-body">
+          <div class="field-row">
+            <div class="field"><label>${t('fEstStart')}</label><input type="date" id="q_start" value="${qfld(q.estimated_start)}"></div>
+            <div class="field"><label>${t('fEstEnd')}</label><input type="date" id="q_end" value="${qfld(q.estimated_end)}"></div>
+          </div>
+        </div>
+      </details>
+
+      <details class="section-card">
+        <summary><span class="emoji">💳</span> ${t('secPaymentTerms')} <span class="chev">▾</span></summary>
+        <div class="section-body">
+          <div class="field"><label>${t('fDeposit')}</label><input type="number" id="q_deposit" step="0.01" value="${q.deposit_amount||0}"></div>
+          <div class="field"><label>${t('fPaymentSchedule')}</label><textarea id="q_payment_schedule" style="min-height:70px;">${qfld(q.payment_schedule)}</textarea></div>
+          <div class="field"><label>${t('fPaymentMethods')}</label><input type="text" id="q_payment_methods" value="${qfld(q.payment_methods)}" placeholder="${t('paymentMethodsPlaceholder')}"></div>
+          <div class="field"><label>${t('fLateFee')}</label><input type="text" id="q_late_fee" value="${qfld(q.late_fee_terms)}"></div>
+        </div>
+      </details>
+
+      <details class="section-card">
+        <summary><span class="emoji">🚫</span> ${t('secExclusions')} <span class="chev">▾</span></summary>
+        <div class="section-body"><div class="field"><textarea id="q_exclusions" style="min-height:80px;">${qfld(q.exclusions)}</textarea></div></div>
+      </details>
+
+      <div class="section-card static-card">
+        <div class="totals-row"><span>${t('partsTotal')}</span><span id="qPartsTotalDisplay">$0.00</span></div>
+        <div class="totals-row"><span>${t('laborTotal')}</span><span id="qLaborTotalDisplay">$0.00</span></div>
+        <div class="totals-row"><span>${t('equipmentFeesLabel')}</span><span id="qFeesTotalDisplay">$0.00</span></div>
+        <div class="totals-row grand"><span>${t('grandTotal')}</span><span id="qGrandTotalDisplay">$0.00</span></div>
+      </div>
+
+      <div id="quoteShareArea"></div>
+    </main>
+    <div class="bottom-bar"><div class="bottom-bar-inner"><button class="msave" id="saveQuoteBtn">${t('saveQuoteBtn')}</button></div></div>
+  `;
+
+  quoteRenderPartsRows();
+  quoteRecalcTotals();
+  document.getElementById('qAddPartBtn').onclick = () => { quotePartsRows.push({ qty:'', desc:'', price:'' }); quoteRenderPartsRows(); quoteRecalcTotals(); };
+  ['q_labor_rate','q_labor_hours','q_equipment_fees'].forEach(id=>{ document.getElementById(id).addEventListener('input', quoteRecalcTotals); });
+  if(q.id){ quoteRenderShareBox(boat); }
+  document.getElementById('saveQuoteBtn').onclick = () => quoteSave(boat);
+}
+
+function quoteRenderPartsRows(){
+  const container = document.getElementById('quotePartsRowsArea');
+  container.innerHTML = quotePartsRows.map((p,i) => `
+    <div class="quote-parts-row" data-i="${i}">
+      <input type="number" class="qp-qty" value="${p.qty}" placeholder="0">
+      <input type="text" class="qp-desc" value="${escapeHtml(p.desc)}" placeholder="${t('colDesc')}">
+      <input type="number" class="qp-price" step="0.01" value="${p.price}" placeholder="0.00">
+      <input type="text" class="qp-total" value="${money((parseFloat(p.qty)||0)*(parseFloat(p.price)||0))}" disabled>
+      <div class="qdel" data-del="${i}">${t('removeLabel')}</div>
+    </div>
+  `).join('');
+  container.querySelectorAll('.quote-parts-row').forEach(row=>{
+    const i = parseInt(row.dataset.i);
+    row.querySelector('.qp-qty').addEventListener('input', e=>{ quotePartsRows[i].qty = e.target.value; quoteRecalcRow(i); });
+    row.querySelector('.qp-desc').addEventListener('input', e=>{ quotePartsRows[i].desc = e.target.value; });
+    row.querySelector('.qp-price').addEventListener('input', e=>{ quotePartsRows[i].price = e.target.value; quoteRecalcRow(i); });
+  });
+  container.querySelectorAll('[data-del]').forEach(el=>{
+    el.onclick = () => { quotePartsRows.splice(parseInt(el.dataset.del), 1); quoteRenderPartsRows(); quoteRecalcTotals(); };
+  });
+}
+function quoteRecalcRow(i){
+  const row = document.querySelector(`.quote-parts-row[data-i="${i}"] .qp-total`);
+  const total = (parseFloat(quotePartsRows[i].qty)||0) * (parseFloat(quotePartsRows[i].price)||0);
+  if(row) row.value = money(total);
+  quoteRecalcTotals();
+}
+function money(n){ return (Math.round((parseFloat(n)||0)*100)/100).toFixed(2); }
+function quoteRecalcTotals(){
+  const partsTotal = quotePartsRows.reduce((s,p)=> s + (parseFloat(p.qty)||0)*(parseFloat(p.price)||0), 0);
+  const rate = parseFloat(document.getElementById('q_labor_rate')?.value) || 0;
+  const hrs = parseFloat(document.getElementById('q_labor_hours')?.value) || 0;
+  const laborTotal = rate * hrs;
+  const fees = parseFloat(document.getElementById('q_equipment_fees')?.value) || 0;
+  const grand = partsTotal + laborTotal + fees;
+  const el = id => document.getElementById(id);
+  if(el('qPartsTotalDisplay')) el('qPartsTotalDisplay').textContent = '$' + money(partsTotal);
+  if(el('qLaborTotalDisplay')) el('qLaborTotalDisplay').textContent = '$' + money(laborTotal);
+  if(el('qFeesTotalDisplay')) el('qFeesTotalDisplay').textContent = '$' + money(fees);
+  if(el('qGrandTotalDisplay')) el('qGrandTotalDisplay').textContent = '$' + money(grand);
+}
+function quoteCollectData(boat){
+  const v = id => { const e = document.getElementById(id); return e ? e.value : ''; };
+  const rate = parseFloat(v('q_labor_rate')) || 0;
+  const hrs = parseFloat(v('q_labor_hours')) || 0;
+  const fees = parseFloat(v('q_equipment_fees')) || 0;
+  return {
+    boat_id: boat.id, quote_number: quoteCurrent.quote_number,
+    customer_name: v('q_customer_name'), customer_email: v('q_customer_email'),
+    vessel_name: v('q_vessel_name'), make_model: v('q_make_model'), length: v('q_length'),
+    scope_of_work: v('q_scope'), labor_rate: rate, labor_hours: hrs,
+    parts: quotePartsRows.map(p=>({ qty:p.qty, desc:p.desc, price:p.price })), equipment_fees: fees,
+    estimated_start: v('q_start') || null, estimated_end: v('q_end') || null,
+    deposit_amount: parseFloat(v('q_deposit')) || 0, payment_schedule: v('q_payment_schedule'),
+    payment_methods: v('q_payment_methods'), late_fee_terms: v('q_late_fee'), exclusions: v('q_exclusions'),
+    updated_at: new Date().toISOString()
+  };
+}
+async function quoteSave(boat){
+  const payload = quoteCollectData(boat);
+  const btn = document.getElementById('saveQuoteBtn');
+  btn.disabled = true; btn.textContent = t('savingBtn');
+  let result;
+  if(quoteCurrent.id){
+    result = await sbClient.from('quotes').update(payload).eq('id', quoteCurrent.id).select().single();
+  } else {
+    result = await sbClient.from('quotes').insert({ ...payload, status:'pending' }).select().single();
+  }
+  btn.disabled = false; btn.textContent = t('saveQuoteBtn');
+  if(result.error){ toast(t('saveFailedToast') + result.error.message, true); return; }
+  quoteCurrent = result.data;
+  toast(t('quoteSavedToast'));
+  quoteRenderShareBox(boat);
+}
+function quoteRenderShareBox(boat){
+  const area = document.getElementById('quoteShareArea');
+  if(!area) return;
+  const link = window.location.origin + window.location.pathname + '?quote=' + quoteCurrent.id;
+  area.innerHTML = `
+    <div class="quote-share-box">
+      <h3>${t('shareQuoteTitle')}</h3>
+      <div class="quote-link-box">${link}</div>
+      <div class="quote-share-actions">
+        <button class="qcopy" id="qCopyBtn">${t('copyLinkBtn')}</button>
+        <button class="qemail" id="qEmailBtn">${t('emailQuoteBtn')}</button>
+      </div>
+    </div>
+  `;
+  document.getElementById('qCopyBtn').onclick = () => {
+    navigator.clipboard.writeText(link).then(()=> toast(t('linkCopiedToast'))).catch(()=> toast(t('copyFailedToast'), true));
+  };
+  document.getElementById('qEmailBtn').onclick = () => {
+    const subject = encodeURIComponent(t('quoteEmailSubject') + ' - ' + (quoteCurrent.vessel_name || t('boatUntitledVessel')));
+    const body = encodeURIComponent(t('quoteEmailBody', quoteCurrent.customer_name || '', link));
+    const to = encodeURIComponent(quoteCurrent.customer_email || '');
+    window.location.href = `mailto:${to}?subject=${subject}&body=${body}`;
+  };
+}
+
+/* ===================== PUBLIC QUOTE PAGE (no login required) ===================== */
+const QUOTE_TERMS_TEXT = `1. AUTHORIZATION OF WORK
+Customer authorizes Texas Gulf Marina to perform inspection, diagnosis, repair, maintenance, fabrication, and installation services on the vessel listed above.
+Work may include mechanical, electrical, fiberglass, plumbing, canvas, upholstery, and general marine repair services as required.
+Customer authorizes vessel operation, testing, and movement as necessary to complete services.
+
+2. ADDITIONAL WORK
+Customer will be notified if additional work is needed before proceeding.
+No additional work will be performed without customer notification and approval through this digital agreement system.
+
+3. LABOR RATE & PAYMENT TERMS
+• Labor Rate: $140.00 per hour
+• Parts and materials are billed separately unless otherwise stated
+• Payment is due upon completion unless otherwise agreed in writing
+• Deposits may be required prior to work beginning
+• No vessel will be released until all balances are paid in full
+
+4. MARINA LIEN / RIGHT TO HOLD VESSEL
+Customer acknowledges and agrees:
+• Texas Gulf Marina retains a possessory lien and/or maritime lien on the vessel for all unpaid labor, parts, materials, storage, and services.
+• The marina may legally retain possession of the vessel until all balances are fully paid.
+• Non-payment may result in continued storage charges, lien enforcement, and/or legal sale under applicable Texas law and federal maritime law.
+• Customer agrees the vessel will not be released until full payment is received.
+
+5. STORAGE FEES
+If the vessel is not picked up within the required timeframe:
+• Storage Fee: $100.00 per week
+• Storage charges begin immediately after the pickup deadline
+• Storage continues until full payment and vessel removal
+
+6. WARRANTY
+• Workmanship Warranty: 5 business days from completion
+• Warranty applies only to labor performed by Texas Gulf Marina
+• Warranty excludes customer-supplied parts, misuse, neglect, environmental damage, and pre-existing conditions
+
+7. COMPLETION & PICKUP REQUIREMENT
+• Customer must pick up vessel within 5 business days after completion notice
+• After 5 business days, storage fees of $100/week apply automatically
+• Marina is not responsible for damage, deterioration, or loss after completion notice if vessel is not picked up
+
+8. PERSONAL PROPERTY & LIABILITY
+Customer is responsible for removing all personal belongings.
+Texas Gulf Marina is not responsible for:
+• Personal items left onboard
+• Pre-existing damage or mechanical failure
+• Undisclosed vessel conditions
+
+9. CANCELLATION
+Customer is responsible for all labor performed and materials ordered prior to cancellation. Deposits may be non-refundable.
+
+10. INDEMNIFICATION
+Customer agrees to hold Texas Gulf Marina harmless from claims arising from pre-existing conditions, vessel use, or customer instructions.
+
+11. ENTIRE AGREEMENT
+This document represents the entire agreement between Texas Gulf Marina and the customer.
+
+12. GOVERNING LAW
+This agreement is governed by the laws of the State of Texas and applicable federal maritime law.
+
+DIGITAL APPROVAL
+By selecting "AGREE", customer confirms:
+• They have read and understood all terms
+• They authorize Texas Gulf Marina to perform the work listed above
+• They accept all payment, lien, and storage terms
+By selecting "DECLINE", no work will be performed.`;
+
+async function renderPublicQuote(quoteId){
+  app.innerHTML = `<main id="pqMain" style="padding:0;"></main>`;
+  const mainEl = document.getElementById('pqMain');
+  mainEl.innerHTML = `<div class="loading-wrap"><div class="spinner"></div>${t('quoteLoading')}</div>`;
+
+  const { data: quote, error } = await sbClient.from('quotes').select('*').eq('id', quoteId).single();
+  if(error || !quote){
+    mainEl.innerHTML = `<div class="empty-note" style="margin-top:60px;">${t('quoteNotFound')}</div>`;
+    return;
+  }
+
+  const partsTotal = (quote.parts||[]).reduce((s,p)=> s + (parseFloat(p.qty)||0)*(parseFloat(p.price)||0), 0);
+  const laborTotal = (parseFloat(quote.labor_rate)||0) * (parseFloat(quote.labor_hours)||0);
+  const fees = parseFloat(quote.equipment_fees) || 0;
+  const grand = partsTotal + laborTotal + fees;
+
+  const partsLines = (quote.parts||[]).filter(p => p.desc).map(p => `
+    <div class="pq-line-item"><span>${escapeHtml(p.desc)}${p.qty ? ' × ' + escapeHtml(String(p.qty)) : ''}</span><span>$${money((parseFloat(p.qty)||0)*(parseFloat(p.price)||0))}</span></div>
+  `).join('');
+
+  let statusHtml = '';
+  if(quote.status === 'approved'){
+    statusHtml = `<div class="pq-status-banner approved">✅ ${t('quoteApprovedBanner')}${quote.approved_at ? ' ' + t('onDate') + ' ' + new Date(quote.approved_at).toLocaleDateString() : ''}</div>`;
+  } else if(quote.status === 'declined'){
+    statusHtml = `<div class="pq-status-banner declined">❌ ${t('quoteDeclinedBanner')}${quote.declined_at ? ' ' + t('onDate') + ' ' + new Date(quote.declined_at).toLocaleDateString() : ''}</div>`;
+  } else {
+    statusHtml = `
+      <div class="pq-section">
+        <h3>📜 ${t('termsHeader')}</h3>
+        <div class="pq-terms-text">${escapeHtml(QUOTE_TERMS_TEXT)}</div>
+        <label class="pq-terms-check"><input type="checkbox" id="pqTermsCheck"> ${t('termsAgreeLabel')}</label>
+      </div>
+      <div class="pq-actions">
+        <button class="pq-approve" id="pqApproveBtn" disabled>✅ ${t('approveQuoteBtn')}</button>
+        <button class="pq-decline" id="pqDeclineBtn">❌ ${t('declineQuoteBtn')}</button>
+      </div>
+    `;
+  }
+
+  mainEl.innerHTML = `
+    <div class="public-quote-wrap">
+      <div class="pq-header">
+        <div class="pq-brand">⚓ Texas Gulf Marina</div>
+        <div class="pq-tag">${t('serviceQuoteTag')}</div>
+      </div>
+      <div class="pq-section">
+        <h3>👤 ${t('secCustomerVessel')}</h3>
+        <div class="pq-row"><span class="lbl">${t('fCustomerName')}</span><span>${escapeHtml(quote.customer_name || '—')}</span></div>
+        <div class="pq-row"><span class="lbl">${t('fVesselName')}</span><span>${escapeHtml(quote.vessel_name || '—')}</span></div>
+        <div class="pq-row"><span class="lbl">${t('fMakeModel')}</span><span>${escapeHtml(quote.make_model || '—')}</span></div>
+        <div class="pq-row"><span class="lbl">${t('fLength')}</span><span>${escapeHtml(quote.length || '—')}</span></div>
+      </div>
+      ${quote.scope_of_work ? `<div class="pq-section"><h3>📝 ${t('secScope')}</h3><div style="font-size:13.5px; line-height:1.6; color:var(--ink); white-space:pre-wrap; overflow-wrap:anywhere; word-break:break-word;">${escapeHtml(quote.scope_of_work)}</div></div>` : ''}
+      <div class="pq-section">
+        <h3>🧾 ${t('pricingHeader')}</h3>
+        ${partsLines}
+        ${laborTotal > 0 ? `<div class="pq-line-item"><span>${t('laborTotal')} (${quote.labor_hours} ${t('hrsAbbrev')} @ $${money(quote.labor_rate)}/hr)</span><span>$${money(laborTotal)}</span></div>` : ''}
+        ${fees > 0 ? `<div class="pq-line-item"><span>${t('equipmentFeesLabel')}</span><span>$${money(fees)}</span></div>` : ''}
+      </div>
+      <div class="pq-total-box"><span class="lbl">${t('grandTotal')}</span><span class="amt">$${money(grand)}</span></div>
+      ${(quote.estimated_start || quote.estimated_end) ? `
+      <div class="pq-section">
+        <h3>📅 ${t('secTimeline')}</h3>
+        <div class="pq-row"><span class="lbl">${t('fEstStart')}</span><span>${quote.estimated_start || '—'}</span></div>
+        <div class="pq-row"><span class="lbl">${t('fEstEnd')}</span><span>${quote.estimated_end || '—'}</span></div>
+      </div>` : ''}
+      <div class="pq-section">
+        <h3>💳 ${t('secPaymentTerms')}</h3>
+        <div class="pq-row"><span class="lbl">${t('fDeposit')}</span><span>$${money(quote.deposit_amount)}</span></div>
+        ${quote.payment_schedule ? `<div class="pq-row"><span class="lbl">${t('scheduleLabel')}</span><span>${escapeHtml(quote.payment_schedule)}</span></div>` : ''}
+        ${quote.payment_methods ? `<div class="pq-row"><span class="lbl">${t('acceptedMethodsLabel')}</span><span>${escapeHtml(quote.payment_methods)}</span></div>` : ''}
+        ${quote.late_fee_terms ? `<div class="pq-row"><span class="lbl">${t('lateFeesLabel')}</span><span>${escapeHtml(quote.late_fee_terms)}</span></div>` : ''}
+      </div>
+      ${quote.exclusions ? `<div class="pq-section"><h3>🚫 ${t('secExclusions')}</h3><div style="font-size:13.5px; line-height:1.6; color:var(--ink); white-space:pre-wrap; overflow-wrap:anywhere; word-break:break-word;">${escapeHtml(quote.exclusions)}</div></div>` : ''}
+      ${statusHtml}
+      <div class="pq-footer">Texas Gulf Marina · Professional Service. Honest Work. Dependable Results.</div>
+    </div>
+  `;
+
+  if(quote.status === 'pending'){
+    const approveBtn = document.getElementById('pqApproveBtn');
+    document.getElementById('pqTermsCheck').addEventListener('change', (e)=>{ approveBtn.disabled = !e.target.checked; });
+    approveBtn.onclick = () => respondToQuote(quote.id, 'approved');
+    document.getElementById('pqDeclineBtn').onclick = () => respondToQuote(quote.id, 'declined');
+  }
+}
+
+async function respondToQuote(quoteId, decision){
+  showModal(`
+    <h3>${decision === 'approved' ? t('confirmApproveTitle') : t('confirmDeclineTitle')}</h3>
+    <div class="confirm-text">${decision === 'approved' ? t('confirmApproveBody') : t('confirmDeclineBody')}</div>
+    <div class="modal-row">
+      <button class="btn btn-cancel" id="pq-resp-cancel">${t('cancel')}</button>
+      <button class="btn ${decision === 'approved' ? 'btn-primary' : 'btn-danger'}" id="pq-resp-confirm">${decision === 'approved' ? t('approveQuoteBtn') : t('declineQuoteBtn')}</button>
+    </div>
+  `);
+  document.getElementById('pq-resp-cancel').onclick = closeModal;
+  document.getElementById('pq-resp-confirm').onclick = async ()=>{
+    closeModal();
+    const payload = decision === 'approved'
+      ? { status:'approved', approved_at: new Date().toISOString() }
+      : { status:'declined', declined_at: new Date().toISOString() };
+    const { error } = await sbClient.from('quotes').update(payload).eq('id', quoteId);
+    if(error){ toast(t('somethingWrongToast') + error.message, true); return; }
+    renderPublicQuote(quoteId);
+  };
+}
+
+/* ===================== ORDERS MODULE ===================== */
+let orderCurrent = null;
+let ordersCache = [];
+let orderPhotosState = [];
+let orderFormDirty = false;
+
+function orderBlank(){
+  return { id: null, item_name:'', link:'', part_number:'', quantity:'', note:'', boat_job:'', date_needed:'', photos:[], status_light:'red' };
+}
+function orderStatusPriority(status){
+  if(status === 'red') return 0;
+  if(status === 'blue') return 1;
+  if(status === 'green') return 2;
+  return 3;
+}
+function orderSortCache(){
+  ordersCache.sort((a,b)=>{
+    const p = orderStatusPriority(a.status_light) - orderStatusPriority(b.status_light);
+    if(p !== 0) return p;
+    return new Date(b.updated_at||0) - new Date(a.updated_at||0);
+  });
+}
+function orderStatusLabel(status){
+  if(status === 'red') return t('statusNeed');
+  if(status === 'blue') return t('statusOrdered');
+  if(status === 'green') return t('statusReady');
+  return '';
+}
+
+async function orderOpenList(){
+  state.view = 'orderHome';
+  resetScroll();
+  app.innerHTML = `
+    ${headerHtml({showBack:true, subtitle: t('orderSub')})}
+    <main>
+      <button class="newboat-btn" id="newOrderBtn">${t('orderNewBtn')}</button>
+      <div class="search-row"><input type="text" id="orderSearchInput" placeholder="${t('orderSearchPlaceholder')}"></div>
+      <div id="orderListArea"><div class="loading-wrap"><div class="spinner"></div>${t('orderLoading')}</div></div>
+    </main>
+  `;
+  document.getElementById('newOrderBtn').onclick = () => orderOpenForm(null);
+  document.getElementById('orderSearchInput').addEventListener('input', (e)=>{ orderRenderList(e.target.value.trim().toLowerCase()); });
+
+  const { data, error } = await sbClient.from('orders').select('*').order('updated_at', { ascending:false });
+  if(error){
+    document.getElementById('orderListArea').innerHTML = `<div class="empty-note">${t('orderLoadError')}<br>${escapeHtml(error.message)}</div>`;
+    return;
+  }
+  ordersCache = data || [];
+  orderSortCache();
+  orderRenderList('');
+}
+
+function orderRenderList(filter){
+  const listArea = document.getElementById('orderListArea');
+  if(!listArea) return;
+  let list = ordersCache;
+  if(filter){
+    list = list.filter(o =>
+      (o.item_name||'').toLowerCase().includes(filter) ||
+      (o.part_number||'').toLowerCase().includes(filter) ||
+      (o.boat_job||'').toLowerCase().includes(filter)
+    );
+  }
+  if(list.length === 0){
+    listArea.innerHTML = `<div class="empty-note">${t('orderEmptyNote')}</div>`;
+    return;
+  }
+  listArea.innerHTML = list.map(o => {
+    const thumb = (o.photos && o.photos[0]) ? `<img src="${o.photos[0]}">` : '📦';
+    return `
+    <div class="boat-row" data-id="${o.id}">
+      <div class="boat-row-top">
+        <div class="ico">${thumb}</div>
+        <div class="info">
+          <div class="nm">${escapeHtml(o.item_name || t('orderUnnamed'))}</div>
+          <div class="sub">${o.quantity ? t('qtyLabel') + ' ' + escapeHtml(String(o.quantity)) + ' · ' : ''}${escapeHtml(o.boat_job || t('orderNoBoatJob'))}</div>
+        </div>
+        <div class="arrow">›</div>
+      </div>
+      <div class="status-dots">
+        <span class="sd-label">${t('statusLabel')}</span>
+        <div class="status-dot red ${o.status_light==='red'?'active':''}" data-color="red"></div>
+        <div class="status-dot blue ${o.status_light==='blue'?'active':''}" data-color="blue"></div>
+        <div class="status-dot green ${o.status_light==='green'?'active':''}" data-color="green"></div>
+        <span class="sd-text ${o.status_light||'red'}">${orderStatusLabel(o.status_light||'red')}</span>
+      </div>
+    </div>
+  `;}).join('');
+
+  listArea.querySelectorAll('.boat-row').forEach(row=>{
+    row.querySelector('.boat-row-top').onclick = () => {
+      const order = ordersCache.find(o => o.id === row.dataset.id);
+      orderOpenForm(order);
+    };
+    row.querySelectorAll('.status-dot').forEach(dot=>{
+      dot.onclick = (e) => { e.stopPropagation(); orderSetStatus(row.dataset.id, dot.dataset.color, filter); };
+    });
+  });
+}
+
+async function orderSetStatus(id, color, filter){
+  const order = ordersCache.find(o => o.id === id);
+  if(!order) return;
+  if(order.status_light === color) return;
+  order.status_light = color;
+  orderSortCache();
+  orderRenderList(filter);
+  const { error } = await sbClient.from('orders').update({ status_light: color }).eq('id', id);
+  if(error){ toast(t('connError'), true); }
+}
+
+function orderOpenForm(order){
+  orderCurrent = order ? JSON.parse(JSON.stringify(order)) : orderBlank();
+  orderPhotosState = (orderCurrent.photos && orderCurrent.photos.length) ? [...orderCurrent.photos] : [];
+  orderFormDirty = false;
+  orderRenderForm();
+}
+
+function ofld(val){ return val === undefined || val === null ? '' : val; }
+
+function orderRenderForm(){
+  state.view = 'orderForm';
+  resetScroll();
+  const o = orderCurrent;
+  const thumb = orderPhotosState[0] ? `<img src="${orderPhotosState[0]}">` : '📦';
+
+  app.innerHTML = `
+    ${headerHtml({showBack:true, subtitle: o.item_name || t('orderUntitledItem')})}
+    <main id="orderFormMain">
+      <div class="vessel-hero">
+        <div class="hero-ico">${thumb}</div>
+        <div class="hero-info">
+          <div class="hero-name">${escapeHtml(o.item_name || t('orderUntitledItem'))}</div>
+          <div class="hero-sub">${escapeHtml(o.boat_job || t('orderNoBoatJob'))}</div>
+        </div>
+      </div>
+
+      <details class="section-card" open>
+        <summary><span class="emoji">📷</span> ${t('secPhotos')} <span class="chev">▾</span></summary>
+        <div class="section-body">
+          <div class="photo-grid" id="orderPhotoGrid"></div>
+          <input type="file" id="orderPhotoInput" accept="image/*" class="hidden">
+        </div>
+      </details>
+
+      <details class="section-card" open>
+        <summary><span class="emoji">🚦</span> ${t('secStatus')} <span class="chev">▾</span></summary>
+        <div class="section-body">
+          <div class="status-picker" id="orderStatusPicker">
+            <div class="status-choice red ${o.status_light==='red'?'selected':''}" data-color="red"><div class="dot-big"></div>${t('statusNeed')}</div>
+            <div class="status-choice blue ${o.status_light==='blue'?'selected':''}" data-color="blue"><div class="dot-big"></div>${t('statusOrdered')}</div>
+            <div class="status-choice green ${o.status_light==='green'?'selected':''}" data-color="green"><div class="dot-big"></div>${t('statusReady')}</div>
+          </div>
+        </div>
+      </details>
+
+      <details class="section-card" open>
+        <summary><span class="emoji">🧾</span> ${t('secOrderDetails')} <span class="chev">▾</span></summary>
+        <div class="section-body">
+          <div class="field"><label>${t('fItemName')}</label><input type="text" id="item_name" value="${ofld(o.item_name)}"></div>
+          <div class="field"><label>${t('fLink')}</label><input type="url" id="link" value="${ofld(o.link)}" placeholder="https://..."></div>
+          <div class="field-row">
+            <div class="field"><label>${t('fPartNumber')}</label><input type="text" id="part_number" value="${ofld(o.part_number)}"></div>
+            <div class="field"><label>${t('fQuantity')}</label><input type="number" id="quantity" value="${ofld(o.quantity)}"></div>
+          </div>
+          <div class="field"><label>${t('fBoatJobName')}</label><input type="text" id="boat_job" value="${ofld(o.boat_job)}"></div>
+          <div class="field"><label>${t('fDateNeeded')}</label><input type="date" id="date_needed" value="${ofld(o.date_needed)}"></div>
+        </div>
+      </details>
+
+      <details class="section-card" open>
+        <summary><span class="emoji">💬</span> ${t('secNote')} <span class="chev">▾</span></summary>
+        <div class="section-body"><div class="field"><textarea id="note" style="min-height:100px;">${ofld(o.note)}</textarea></div></div>
+      </details>
+    </main>
+    <div class="bottom-bar">
+      <div class="bottom-bar-inner">
+        ${o.id ? '<button class="mdelete" id="orderDeleteBtn">🗑</button>' : ''}
+        <button class="msave" id="orderSaveBtn">${t('saveOrderBtn')}</button>
+      </div>
+    </div>
+  `;
+
+  orderRenderPhotoGrid();
+  document.querySelectorAll('#orderStatusPicker .status-choice').forEach(el=>{
+    el.onclick = () => {
+      orderCurrent.status_light = el.dataset.color;
+      orderFormDirty = true;
+      document.querySelectorAll('#orderStatusPicker .status-choice').forEach(x=>x.classList.remove('selected'));
+      el.classList.add('selected');
+    };
+  });
+  document.getElementById('orderSaveBtn').onclick = orderSaveOrder;
+  if(o.id){ document.getElementById('orderDeleteBtn').onclick = orderDeleteOrder; }
+
+  const mainEl = document.getElementById('orderFormMain');
+  mainEl.oninput = () => { orderFormDirty = true; };
+  mainEl.onchange = () => { orderFormDirty = true; };
+}
+
+function orderRenderPhotoGrid(){
+  const grid = document.getElementById('orderPhotoGrid');
+  if(!grid) return;
+  const slots = [];
+  for(let i=0; i<3; i++){
+    if(orderPhotosState[i]){
+      slots.push(`<div class="photo-slot" data-i="${i}"><img src="${orderPhotosState[i]}"><div class="rm" data-rm="${i}">✕</div></div>`);
+    } else {
+      slots.push(`<div class="photo-slot" data-add="${i}"><span class="plus">+</span></div>`);
+    }
+  }
+  grid.innerHTML = slots.join('');
+  grid.querySelectorAll('[data-add]').forEach(el=>{ el.onclick = () => document.getElementById('orderPhotoInput').click(); });
+  grid.querySelectorAll('[data-rm]').forEach(el=>{
+    el.onclick = (e) => { e.stopPropagation(); orderPhotosState.splice(parseInt(el.dataset.rm), 1); orderFormDirty = true; orderRenderPhotoGrid(); };
+  });
+  const input = document.getElementById('orderPhotoInput');
+  input.onchange = async (e) => {
+    const file = e.target.files[0];
+    if(!file) return;
+    if(orderPhotosState.length >= 3){ toast(t('maxPhotosToast'), true); input.value = ''; return; }
+    try {
+      const compressed = await compressImage(file);
+      orderPhotosState.push(compressed);
+      orderFormDirty = true;
+      orderRenderPhotoGrid();
+    } catch(err){ toast(t('photoLoadError'), true); }
+    input.value = '';
+  };
+}
+
+function orderCollectFormData(){
+  const g = id => document.getElementById(id);
+  const val = id => g(id) ? g(id).value : '';
+  return {
+    item_name: val('item_name'), link: val('link'), part_number: val('part_number'),
+    quantity: val('quantity'), boat_job: val('boat_job'), date_needed: val('date_needed') || null,
+    note: val('note'), photos: orderPhotosState, status_light: orderCurrent.status_light || 'red',
+    updated_at: new Date().toISOString()
+  };
+}
+
+async function orderSaveOrder(){
+  const payload = orderCollectFormData();
+  const saveBtn = document.getElementById('orderSaveBtn');
+  saveBtn.disabled = true; saveBtn.textContent = t('savingBtn');
+  let result;
+  if(orderCurrent.id){
+    result = await sbClient.from('orders').update(payload).eq('id', orderCurrent.id).select().single();
+  } else {
+    result = await sbClient.from('orders').insert(payload).select().single();
+  }
+  saveBtn.disabled = false; saveBtn.textContent = t('saveOrderBtn');
+  if(result.error){ toast(t('saveFailedToast') + result.error.message, true); return; }
+  orderCurrent = result.data;
+  orderFormDirty = false;
+  toast(t('orderSavedToast'));
+  orderRenderForm();
+}
+
+async function orderDeleteOrder(){
+  showModal(`
+    <h3>${t('deleteOrderTitle')}</h3>
+    <div class="confirm-text">${t('deleteOrderBody')}</div>
+    <div class="modal-row">
+      <button class="btn btn-cancel" id="order-del-cancel">${t('cancel')}</button>
+      <button class="btn btn-danger" id="order-del-confirm">${t('remove')}</button>
+    </div>
+  `);
+  document.getElementById('order-del-cancel').onclick = closeModal;
+  document.getElementById('order-del-confirm').onclick = async ()=>{
+    const { error } = await sbClient.from('orders').delete().eq('id', orderCurrent.id);
+    closeModal();
+    if(error){ toast(t('deleteFailedToast') + error.message, true); return; }
+    toast(t('orderDeletedToast'));
+    orderOpenList();
+  };
+}
+
+/* ===================== CALENDAR MODULE ===================== */
+let calEventsCache = [];
+let calViewYear, calViewMonth;
+let calSelectedDate = null;
+let calCurrentEvent = null;
+
+function calPad2(n){ return String(n).padStart(2,'0'); }
+function calDateKey(y,m,d){ return `${y}-${calPad2(m+1)}-${calPad2(d)}`; }
+function calTodayKey(){
+  const t2 = new Date();
+  return calDateKey(t2.getFullYear(), t2.getMonth(), t2.getDate());
+}
+
+async function calOpenHome(){
+  state.view = 'calHome';
+  resetScroll();
+  const today = new Date();
+  if(calViewYear === undefined){ calViewYear = today.getFullYear(); calViewMonth = today.getMonth(); }
+  if(!calSelectedDate){ calSelectedDate = calTodayKey(); }
+
+  app.innerHTML = `${headerHtml({showBack:true, subtitle: t('calSub')})}<main><div class="loading-wrap"><div class="spinner"></div>${t('calLoading')}</div></main>`;
+
+  const { data, error } = await sbClient.from('events').select('*').order('event_date', { ascending:true });
+  if(error){
+    document.querySelector('main').innerHTML = `<div class="empty-note">${t('calLoadError')}<br>${escapeHtml(error.message)}</div>`;
+    return;
+  }
+  calEventsCache = data || [];
+  calRenderView();
+}
+
+const CAL_MONTH_NAMES_EN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const CAL_MONTH_NAMES_ES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+
+function calRenderView(){
+  state.view = 'calHome';
+  const monthNames = state.lang === 'es' ? CAL_MONTH_NAMES_ES : CAL_MONTH_NAMES_EN;
+  const firstOfMonth = new Date(calViewYear, calViewMonth, 1);
+  const startDow = firstOfMonth.getDay();
+  const daysInMonth = new Date(calViewYear, calViewMonth+1, 0).getDate();
+  const daysInPrevMonth = new Date(calViewYear, calViewMonth, 0).getDate();
+
+  const eventsByDate = {};
+  calEventsCache.forEach(ev => {
+    if(!ev.event_date) return;
+    if(!eventsByDate[ev.event_date]) eventsByDate[ev.event_date] = [];
+    eventsByDate[ev.event_date].push(ev);
+  });
+
+  const cells = [];
+  for(let i=0; i<startDow; i++){ cells.push({ day: daysInPrevMonth - startDow + 1 + i, muted:true }); }
+  for(let d=1; d<=daysInMonth; d++){ cells.push({ day:d, muted:false, key: calDateKey(calViewYear, calViewMonth, d) }); }
+  while(cells.length % 7 !== 0){ cells.push({ day: cells.length - (startDow + daysInMonth) + 1, muted:true }); }
+
+  const tKey = calTodayKey();
+  const dowLabels = state.lang === 'es' ? ['D','L','M','M','J','V','S'] : ['S','M','T','W','T','F','S'];
+
+  app.innerHTML = `
+    ${headerHtml({showBack:true, subtitle: t('calSub')})}
+    <main>
+      <div class="cal-nav">
+        <div class="cal-nav-btn" id="prevMonthBtn">‹</div>
+        <div class="cal-title">${monthNames[calViewMonth]} ${calViewYear}</div>
+        <div class="cal-nav-btn" id="nextMonthBtn">›</div>
+      </div>
+      <div class="cal-grid">
+        ${dowLabels.map(d=>`<div class="cal-dow">${d}</div>`).join('')}
+        ${cells.map(c => {
+          if(c.muted) return `<div class="cal-day muted">${c.day}</div>`;
+          const hasEvents = eventsByDate[c.key] && eventsByDate[c.key].length > 0;
+          const isToday = c.key === tKey;
+          const isSelected = c.key === calSelectedDate;
+          return `<div class="cal-day ${isToday?'today':''} ${isSelected?'selected':''}" data-key="${c.key}">${c.day}${hasEvents ? '<div class="dot"></div>' : ''}</div>`;
+        }).join('')}
+      </div>
+      <div id="calDayPanelArea"></div>
+    </main>
+  `;
+
+  document.getElementById('prevMonthBtn').onclick = () => {
+    calViewMonth--;
+    if(calViewMonth < 0){ calViewMonth = 11; calViewYear--; }
+    calRenderView();
+  };
+  document.getElementById('nextMonthBtn').onclick = () => {
+    calViewMonth++;
+    if(calViewMonth > 11){ calViewMonth = 0; calViewYear++; }
+    calRenderView();
+  };
+  document.querySelectorAll('.cal-day:not(.muted)').forEach(cell=>{
+    cell.onclick = () => { calSelectedDate = cell.dataset.key; calRenderView(); };
+  });
+
+  calRenderDayPanel(eventsByDate);
+}
+
+function calRenderDayPanel(eventsByDate){
+  const area = document.getElementById('calDayPanelArea');
+  const dayEvents = (eventsByDate[calSelectedDate] || []).slice().sort((a,b)=> (a.title||'').localeCompare(b.title||''));
+  const [y,m,d] = calSelectedDate.split('-').map(Number);
+  const locale = state.lang === 'es' ? 'es-MX' : 'en-US';
+  const niceDate = new Date(y, m-1, d).toLocaleDateString(locale, { weekday:'long', month:'long', day:'numeric' });
+
+  area.innerHTML = `
+    <div class="day-panel">
+      <h3>${niceDate}</h3>
+      <div id="calDayEventsList">
+        ${dayEvents.length === 0 ? `<div class="empty-note" style="margin:0 0 14px;">${t('calNoEvents')}</div>` : dayEvents.map(ev => `
+          <div class="day-event" data-id="${ev.id}">
+            <div class="dot-ico"></div>
+            <div class="info">
+              <div class="ttl">${escapeHtml(ev.title || t('calUntitledEvent'))}</div>
+              ${ev.notes ? `<div class="nts">${escapeHtml(ev.notes)}</div>` : ''}
+            </div>
+            <div class="arrow">›</div>
+          </div>
+        `).join('')}
+      </div>
+      <button class="newboat-btn" id="calAddEventBtn" style="margin-top:${dayEvents.length===0?'0':'6px'};">${t('calAddEventBtn')}</button>
+    </div>
+  `;
+
+  document.querySelectorAll('.day-event').forEach(row=>{
+    row.onclick = () => { const ev = calEventsCache.find(e => e.id === row.dataset.id); calOpenEventForm(ev); };
+  });
+  document.getElementById('calAddEventBtn').onclick = () => calOpenEventForm(null);
+}
+
+function calBlankEvent(){
+  return { id:null, title:'', event_date: calSelectedDate, notes:'' };
+}
+
+function calOpenEventForm(event){
+  calCurrentEvent = event ? { ...event } : calBlankEvent();
+  calRenderEventForm();
+}
+
+function evfld(val){ return val === undefined || val === null ? '' : val; }
+
+function calRenderEventForm(){
+  state.view = 'calEventForm';
+  resetScroll();
+  const ev = calCurrentEvent;
+  app.innerHTML = `
+    ${headerHtml({showBack:true, subtitle: ev.title || t('calNewEvent')})}
+    <main>
+      <div class="vessel-hero">
+        <div class="hero-ico">📅</div>
+        <div class="hero-info">
+          <div class="hero-name">${escapeHtml(ev.title || t('calNewEvent'))}</div>
+          <div class="hero-sub">${ev.event_date || ''}</div>
+        </div>
+      </div>
+      <div class="section-card static-card">
+        <h3>📝 ${t('secEventDetails')}</h3>
+        <div class="field"><label>${t('fTitle')}</label><input type="text" id="ev_title" value="${escapeHtml(evfld(ev.title))}"></div>
+        <div class="field"><label>${t('fDate')}</label><input type="date" id="ev_date" value="${evfld(ev.event_date)}"></div>
+        <div class="field"><label>${t('fNotes')}</label><textarea id="ev_notes">${escapeHtml(evfld(ev.notes))}</textarea></div>
+      </div>
+    </main>
+    <div class="bottom-bar">
+      <div class="bottom-bar-inner">
+        ${ev.id ? '<button class="mdelete" id="calDeleteEventBtn">🗑</button>' : ''}
+        <button class="msave" id="calSaveEventBtn">${t('saveEventBtn')}</button>
+      </div>
+    </div>
+  `;
+  document.getElementById('calSaveEventBtn').onclick = calSaveEvent;
+  if(ev.id){ document.getElementById('calDeleteEventBtn').onclick = calDeleteEvent; }
+}
+
+async function calSaveEvent(){
+  const title = document.getElementById('ev_title').value;
+  const event_date = document.getElementById('ev_date').value || null;
+  const notes = document.getElementById('ev_notes').value;
+  if(!event_date){ toast(t('pickDateToast'), true); return; }
+
+  const payload = { title, event_date, notes, updated_at: new Date().toISOString() };
+  const btn = document.getElementById('calSaveEventBtn');
+  btn.disabled = true; btn.textContent = t('savingBtn');
+  let result;
+  if(calCurrentEvent.id){
+    result = await sbClient.from('events').update(payload).eq('id', calCurrentEvent.id).select().single();
+  } else {
+    result = await sbClient.from('events').insert(payload).select().single();
+  }
+  btn.disabled = false; btn.textContent = t('saveEventBtn');
+  if(result.error){ toast(t('saveFailedToast') + result.error.message, true); return; }
+  toast(t('eventSavedToast'));
+  calSelectedDate = result.data.event_date;
+  calViewYear = parseInt(calSelectedDate.split('-')[0]);
+  calViewMonth = parseInt(calSelectedDate.split('-')[1]) - 1;
+  await calOpenHome();
+}
+
+async function calDeleteEvent(){
+  showModal(`
+    <h3>${t('deleteEventTitle')}</h3>
+    <div class="confirm-text">${t('deleteEventBody')}</div>
+    <div class="modal-row">
+      <button class="btn btn-cancel" id="cal-del-cancel">${t('cancel')}</button>
+      <button class="btn btn-danger" id="cal-del-confirm">${t('remove')}</button>
+    </div>
+  `);
+  document.getElementById('cal-del-cancel').onclick = closeModal;
+  document.getElementById('cal-del-confirm').onclick = async ()=>{
+    const { error } = await sbClient.from('events').delete().eq('id', calCurrentEvent.id);
+    closeModal();
+    if(error){ toast(t('deleteFailedToast') + error.message, true); return; }
+    toast(t('eventDeletedToast'));
+    await calOpenHome();
+  };
+}
+
+/* ===================== INIT ===================== */
+document.addEventListener('click', function(e){
+  if(e.target.closest('#back-btn')){ goBack(); return; }
+  if(e.target.closest('#lang-toggle')){ toggleLang(); return; }
+});
+
+(function initApp(){
+  runRetentionCleanup();
+  const params = new URLSearchParams(window.location.search);
+  const quoteId = params.get('quote');
+  if(quoteId){
+    renderPublicQuote(quoteId);
+  } else {
+    renderGate();
+  }
+})();
+</script>
+</body>
+</html>
