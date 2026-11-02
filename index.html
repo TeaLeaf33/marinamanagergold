@@ -201,6 +201,25 @@
     grid-template-columns:1fr 1fr;
     gap:14px;
   }
+  .icon-grid.single{grid-template-columns:1fr;}
+  .icon-grid.single .icon-tile{padding:40px 10px 32px;}
+  .icon-grid.single .icon-tile .emoji{font-size:52px;margin-bottom:14px;}
+  .icon-grid.single .icon-tile .label{font-size:17px;}
+
+  .signout-btn{
+    margin-top:10px;
+    border:1.5px solid var(--line);
+    background:var(--card);
+    color:var(--coral);
+    border-radius:20px;
+    padding:7px 14px;
+    font-size:12px;
+    font-weight:800;
+    letter-spacing:0.3px;
+    cursor:pointer;
+    box-shadow:0 2px 6px rgba(1,58,99,0.08);
+  }
+  .signout-btn:active{background:#FBE4E4;}
   .icon-tile{
     background:var(--card);
     border-radius:var(--radius);
@@ -885,6 +904,7 @@ const STRINGS = {
     clockedOut: 'Currently Clocked Out',
     startWork: 'START WORK',
     stopWork: 'STOP WORK',
+    notYouSignOut: 'Not you? Sign out',
     thisWeek: 'This Week',
     today: 'Today',
     noHours: 'No hours logged',
@@ -978,6 +998,7 @@ const STRINGS = {
     clockedOut: 'Actualmente Fuera de Turno',
     startWork: 'INICIAR TRABAJO',
     stopWork: 'TERMINAR TRABAJO',
+    notYouSignOut: '¿No eres tú? Cerrar sesión',
     thisWeek: 'Esta Semana',
     today: 'Hoy',
     noHours: 'Sin horas registradas',
@@ -1237,31 +1258,16 @@ function renderHome(){
           <path d="M0,7 C18,0 37,14 55,7 C73,0 92,14 110,7 C128,0 147,14 165,7 C183,0 202,14 220,7" fill="none" stroke="#00B4D8" stroke-width="2.5" stroke-linecap="round"/>
         </svg>
       </div>
-      <div class="icon-grid">
+      <div class="icon-grid single">
         <div class="icon-tile clock" id="tile-clock">
           <span class="emoji">&#9200;</span>
           <span class="label">${t('tileClock')}</span>
-        </div>
-        <div class="icon-tile" id="tile-schedule">
-          <span class="emoji">&#9875;</span>
-          <span class="label">${t('tileSchedule')}</span>
-        </div>
-        <div class="icon-tile" id="tile-boats">
-          <span class="emoji">&#128674;</span>
-          <span class="label">${t('tileBoats')}</span>
-        </div>
-        <div class="icon-tile" id="tile-reports">
-          <span class="emoji">&#128203;</span>
-          <span class="label">${t('tileReports')}</span>
         </div>
       </div>
     </main>
   `;
   bindHeader();
   document.getElementById('tile-clock').onclick = ()=> goToCodeEntry();
-  document.getElementById('tile-schedule').onclick = ()=> window.open('https://marinamanagercalander.vercel.app/','_blank');
-  document.getElementById('tile-boats').onclick = ()=> window.open('https://marinatech.vercel.app/','_blank');
-  document.getElementById('tile-reports').onclick = ()=> window.open('https://partsorders.vercel.app/','_blank');
 }
 
 /* ===================== RENDER: CODE ENTRY ===================== */
@@ -1744,6 +1750,7 @@ function renderClockPage(){
         <div class="badge-dot" style="background:${emp.color}">${getAvatarEmoji(emp.code)}</div>
         <div class="name">${escapeHtml(emp.name)}</div>
         <div class="weektotal">${t('weekOf')} ${weekRange}<br><b id="week-total-num">${fmtHours(weekTotal(hoursObj))}</b> ${t('hrsThisWeek')}</div>
+        <button class="signout-btn" id="signout-btn">${t('notYouSignOut')}</button>
       </div>
 
       <div class="status-pill ${isActive?'on':''}" id="status-pill">
@@ -1771,6 +1778,7 @@ function renderClockPage(){
     </div>
   `;
   bindHeader(renderHome);
+  document.getElementById('signout-btn').onclick = handleSignOut;
   document.getElementById('toggle-btn').onclick = handleToggle;
   document.getElementById('notes-btn').onclick = openNotesModal;
   document.getElementById('save-btn').onclick = handleSaveSheet;
@@ -1821,6 +1829,17 @@ function renderDaysList(){
       <div class="dtotal">${fmtHours(tt)}</div>
     </div>`;
   }).join('');
+}
+
+// "Not you? Sign out" — leaves this employee's page and goes back to the
+// code keypad so the next person can enter their own code.
+// Signing out does NOT clock anyone out; their hours keep running.
+function handleSignOut(){
+  closeModal();
+  stopTimer();
+  state.currentEmployee = null;
+  state.hoursObj = null;
+  goToCodeEntry();
 }
 
 async function handleToggle(){
